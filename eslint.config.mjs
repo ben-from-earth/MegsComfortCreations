@@ -35,6 +35,7 @@ const eslintConfig = [
       'app/mediacollector/cbb-images.tsx',
       'app/listings/listings-table.tsx',
       'app/listings/listing-editor/photos-card.tsx',
+      'app/listings/listing-editor/delete-listing-dialog.tsx',
     ],
     rules: {
       '@next/next/no-img-element': 'off',

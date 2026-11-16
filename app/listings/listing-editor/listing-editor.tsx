@@ -11,6 +11,7 @@ import {
   type ListingFormValues,
 } from '@/listings/listing-form-schema';
 import { trpc } from 'lib/trpc/client';
+import DeleteListing from './delete-listing-dialog';
 import DetailsCard, { NewListingUrl, SavedListingUrl } from './details-card';
 import OptionsCard from './options-card';
 import PersonalizationCard from './personalization-card';
@@ -185,6 +186,7 @@ export default function ListingEditor({
             <VisibilityCard />
             <PriceInventoryCard />
             <ShippingCard />
+            {listingId !== null ? <DeleteListing listingId={listingId} /> : null}
           </EditorColumn>
         </div>
       </form>
