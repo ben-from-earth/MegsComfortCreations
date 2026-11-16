@@ -12,6 +12,7 @@ import {
 } from '@/listings/listing-form-schema';
 import { trpc } from 'lib/trpc/client';
 import DetailsCard, { NewListingUrl, SavedListingUrl } from './details-card';
+import PhotosCard from './photos-card';
 import PriceInventoryCard from './price-inventory-card';
 import ShippingCard from './shipping-card';
 import VisibilityCard from './visibility-card';
@@ -38,6 +39,7 @@ export default function ListingEditor({
   const { mutateAsync: updateListing } = trpc.listings.update.useMutation();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [hasSaved, setHasSaved] = useState(false);
+  const [unsavedListingKey] = useState(() => crypto.randomUUID());
 
   const form = useForm<ListingFormValues>({
     resolver: standardSchemaResolver(listingFormSchema),
@@ -170,6 +172,7 @@ export default function ListingEditor({
 
         <div className="flex flex-wrap items-start gap-5">
           <EditorColumn className="flex-[999_1_640px]">
+            <PhotosCard listingKey={listingId ?? unsavedListingKey} />
             <DetailsCard
               urlField={listingId === null ? <NewListingUrl /> : <SavedListingUrl />}
             />

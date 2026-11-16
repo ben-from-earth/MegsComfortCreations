@@ -1,7 +1,7 @@
 import { useController, useFormContext } from 'react-hook-form';
 import type { ListingFormValues } from '@/listings/listing-form-schema';
 import { LISTING_STATUSES, LISTING_STATUS_LABELS } from 'lib/constants/listings';
-import { EditorCard, FieldError } from './editor-card';
+import { EditorCard } from './editor-card';
 import RadioRow from './radio-row';
 
 const STATUS_HELP = {
@@ -13,10 +13,7 @@ const STATUS_HELP = {
 const STATUS_ORDER = ['active', 'draft', 'hidden'] as const satisfies readonly (typeof LISTING_STATUSES)[number][];
 
 export default function VisibilityCard() {
-  const {
-    control,
-    formState: { errors },
-  } = useFormContext<ListingFormValues>();
+  const { control } = useFormContext<ListingFormValues>();
   const { field } = useController({ control, name: 'status' });
 
   return (
@@ -38,7 +35,6 @@ export default function VisibilityCard() {
               />
             ))}
           </div>
-          <FieldError message={errors.images?.message} />
           <p className="m-0 text-xs font-semibold text-[#6b645d]">
             “Sold out” shows automatically when tracked stock reaches 0.
           </p>
