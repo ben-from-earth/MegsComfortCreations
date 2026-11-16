@@ -13,6 +13,12 @@ import {
   check,
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
+import { SHOP_DIVISION_SLUGS } from '@/shop/shop-divisions';
+import {
+  LISTING_INVENTORY_MODES,
+  LISTING_SHIPPING_SIZES,
+  LISTING_STATUSES,
+} from 'lib/constants/listings';
 import { MOVIE_FORMATS } from 'lib/constants/movie-formats';
 
 // ---------- users ----------
@@ -402,3 +408,154 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+export const listingStatusEnum = pgEnum('listing_status', LISTING_STATUSES);
+export const listingInventoryModeEnum = pgEnum(
+  'listing_inventory_mode',
+  LISTING_INVENTORY_MODES,
+);
+export const listingShippingSizeEnum = pgEnum(
+  'listing_shipping_size',
+  LISTING_SHIPPING_SIZES,
+);
+export const shopDivisionEnum = pgEnum('shop_division', SHOP_DIVISION_SLUGS);
+
+export const listings = pgTable(
+  'listings',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    division: shopDivisionEnum('division').notNull(),
+    description: text('description').notNull().default(''),
+    tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
+    status: listingStatusEnum('status').notNull().default('draft'),
+    basePriceCents: integer('base_price_cents').notNull(),
+    inventoryMode: listingInventoryModeEnum('inventory_mode')
+      .notNull()
+      .default('made_to_order'),
+    stockQuantity: integer('stock_quantity'),
+    processingTime: text('processing_time').notNull().default(''),
+    shippingSize: listingShippingSizeEnum('shipping_size')
+      .notNull()
+      .default('small_package'),
+    personalizationEnabled: boolean('personalization_enabled')
+      .notNull()
+      .default(false),
+    personalizationInstructions: text('personalization_instructions')
+      .notNull()
+      .default(''),
+    personalizationCharLimit: integer('personalization_char_limit'),
+    personalizationRequired: boolean('personalization_required')
+      .notNull()
+      .default(true),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique('listings_slug_unique').on(table.slug),
+    check(
+      'listings_base_price_cents_check',
+      sql`${table.basePriceCents} >= 0`,
+    ),
+    check(
+      'listings_stock_quantity_check',
+      sql`(
+        (${table.inventoryMode} = 'made_to_order' AND ${table.stockQuantity} IS NULL)
+        OR (
+          ${table.inventoryMode} = 'tracked'
+          AND ${table.stockQuantity} IS NOT NULL
+          AND ${table.stockQuantity} >= 0
+        )
+      )`,
+    ),
+    index('listings_division_status_idx').on(table.division, table.status),
+    index('listings_updated_at_idx').on(table.updatedAt),
+  ],
+);
+
+export const listingImages = pgTable(
+  'listing_images',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    listingId: uuid('listing_id')
+      .notNull()
+      .references(() => listings.id, { onDelete: 'cascade' }),
+    path: text('path').notNull(),
+    altText: text('alt_text').notNull().default(''),
+    mimeType: text('mime_type'),
+    sizeBytes: integer('size_bytes'),
+    sortOrder: integer('sort_order').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('listing_images_listing_id_sort_order_idx').on(
+      table.listingId,
+      table.sortOrder,
+    ),
+  ],
+);
+
+export const listingOptionGroups = pgTable('listing_option_groups', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  listingId: uuid('listing_id')
+    .notNull()
+    .references(() => listings.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  sortOrder: integer('sort_order').notNull(),
+});
+
+export const listingOptionValues = pgTable(
+  'listing_option_values',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => listingOptionGroups.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    priceDeltaCents: integer('price_delta_cents').notNull().default(0),
+    sortOrder: integer('sort_order').notNull(),
+  },
+  (table) => [
+    check(
+      'listing_option_values_price_delta_cents_check',
+      sql`${table.priceDeltaCents} >= 0`,
+    ),
+  ],
+);
+
+export const listingsRelations = relations(listings, ({ many }) => ({
+  images: many(listingImages),
+  optionGroups: many(listingOptionGroups),
+}));
+
+export const listingImagesRelations = relations(listingImages, ({ one }) => ({
+  listing: one(listings, {
+    fields: [listingImages.listingId],
+    references: [listings.id],
+  }),
+}));
+
+export const listingOptionGroupsRelations = relations(
+  listingOptionGroups,
+  ({ one, many }) => ({
+    listing: one(listings, {
+      fields: [listingOptionGroups.listingId],
+      references: [listings.id],
+    }),
+    values: many(listingOptionValues),
+  }),
+);
+
+export const listingOptionValuesRelations = relations(
+  listingOptionValues,
+  ({ one }) => ({
+    group: one(listingOptionGroups, {
+      fields: [listingOptionValues.groupId],
+      references: [listingOptionGroups.id],
+    }),
+  }),
+);

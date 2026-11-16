@@ -147,6 +147,13 @@ Capture durable corrections so agents avoid repeating mistakes and preserve long
 - Correction: Load the env file from inside a script file. Pass the path as an argument only when the process entry is that script.
 - Rule Going Forward: Never pass an env file as a Node entrypoint. A connection string belongs in the process environment, not in a command line or a stack trace.
 
+### 2026-11-16 - Drizzle generate lags the journal
+
+- Area: Drizzle migrations
+- Issue: `drizzle-kit generate` diffs the schema against `app/db/migrations/meta` snapshots, which stop at `0003`, while `0004`–`0010` were hand-written. Generate prompted to rename existing album columns and would have emitted a migration that rebuilds tables already in the database.
+- Correction: Wrote `0011_listings.sql` and its journal entry by hand. Did not apply generate's prompt.
+- Rule Going Forward: Do not run `drizzle-kit generate` while meta snapshots lag the journal. Add the SQL file and journal entry the way `0004`–`0010` were added. Do not answer generate's rename prompts.
+
 ### 2026-11-25 - New S3 uploads must use the cover key prefix
 
 - Area: S3 uploads
