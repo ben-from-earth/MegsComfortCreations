@@ -154,6 +154,13 @@ Capture durable corrections so agents avoid repeating mistakes and preserve long
 - Correction: Wrote `0011_listings.sql` and its journal entry by hand. Did not apply generate's prompt.
 - Rule Going Forward: Do not run `drizzle-kit generate` while meta snapshots lag the journal. Add the SQL file and journal entry the way `0004`–`0010` were added. Do not answer generate's rename prompts.
 
+### 2026-11-16 - Do not fold a skipped backend step into a UI step
+
+- Area: Proposal execution
+- Issue: Asked for the listings list page (step 6), the agent found the read procedures (step 5) missing and built both in one turn. The plan had been split into backend-only and UI-only steps at the user's request, so the change could not be reviewed or committed as two steps.
+- Correction: The user committed both together as "read procedures"; step 6 was already in that commit.
+- Rule Going Forward: When a requested step depends on an unbuilt earlier step, stop and say so, or do only the earlier step. Never land a backend step and a UI step in the same turn.
+
 ### 2026-11-25 - New S3 uploads must use the cover key prefix
 
 - Area: S3 uploads
