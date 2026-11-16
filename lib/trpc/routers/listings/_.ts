@@ -1,16 +1,34 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, ilike, inArray, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  like,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import { z } from 'zod';
-import { db as defaultDb } from '@/db/client';
+import { db as defaultDb, type DbExecutor } from '@/db/client';
 import {
   listingImages,
   listingOptionGroups,
   listingOptionValues,
   listings,
 } from '@/db/schema';
+import {
+  listingFormSchema,
+  toListingWriteInput,
+  type ListingWriteInput,
+} from '@/listings/listing-form-schema';
 import { SHOP_DIVISION_SLUGS } from '@/shop/shop-divisions';
 import type { ListingInventoryMode } from 'lib/constants/listings';
+import { nextAvailableSlug, toListingSlug } from 'lib/helpers/listing-slug';
 import { adminProcedure, router } from 'lib/trpc/trpc';
+
+const SLUG_CONFLICT_MESSAGE = 'That URL is already used by another listing';
 
 const LISTING_LIST_STATUSES = ['active', 'draft', 'sold_out', 'hidden'] as const;
 
@@ -37,6 +55,59 @@ function optionSummary(
     return personalized ? 'Personalized' : '';
   }
   return personalized ? `Personalized · ${details}` : details;
+}
+
+function listingColumns(input: ListingWriteInput) {
+  return {
+    title: input.title,
+    division: input.division,
+    description: input.description,
+    tags: input.tags,
+    status: input.status,
+    basePriceCents: input.basePriceCents,
+    inventoryMode: input.inventoryMode,
+    stockQuantity: input.stockQuantity,
+    processingTime: input.processingTime,
+    shippingSize: input.shippingSize,
+    personalizationEnabled: input.personalization.enabled,
+    personalizationInstructions: input.personalization.instructions,
+    personalizationCharLimit: input.personalization.charLimit,
+    personalizationRequired: input.personalization.required,
+  };
+}
+
+async function insertListingChildren(
+  tx: DbExecutor,
+  listingId: string,
+  input: ListingWriteInput,
+) {
+  if (input.images.length > 0) {
+    await tx.insert(listingImages).values(
+      input.images.map((image, index) => ({
+        listingId,
+        path: image.url,
+        altText: image.altText,
+        mimeType: image.mimeType,
+        sizeBytes: image.sizeBytes,
+        sortOrder: index,
+      })),
+    );
+  }
+
+  for (const [groupIndex, group] of input.optionGroups.entries()) {
+    const [insertedGroup] = await tx
+      .insert(listingOptionGroups)
+      .values({ listingId, name: group.name, sortOrder: groupIndex })
+      .returning({ id: listingOptionGroups.id });
+    await tx.insert(listingOptionValues).values(
+      group.values.map((value, valueIndex) => ({
+        groupId: insertedGroup.id,
+        name: value.name,
+        priceDeltaCents: value.priceDeltaCents,
+        sortOrder: valueIndex,
+      })),
+    );
+  }
 }
 
 export const listingsRouter = router({
@@ -294,5 +365,122 @@ export const listingsRouter = router({
           values: values.filter((value) => value.groupId === group.id),
         })),
       };
+    }),
+
+  create: adminProcedure
+    .input(listingFormSchema)
+    .mutation(async ({ ctx, input }) => {
+      const db = ctx.db ?? defaultDb;
+      const writeInput = toListingWriteInput(input);
+      const baseSlug = toListingSlug(writeInput.title) || 'listing';
+
+      try {
+        return await db.transaction(async (tx) => {
+          const takenRows = await tx
+            .select({ slug: listings.slug })
+            .from(listings)
+            .where(
+              or(
+                eq(listings.slug, baseSlug),
+                like(listings.slug, `${baseSlug}-%`),
+              ),
+            );
+          const slug = nextAvailableSlug(
+            baseSlug,
+            new Set(takenRows.map((row) => row.slug)),
+          );
+
+          const [inserted] = await tx
+            .insert(listings)
+            .values({ ...listingColumns(writeInput), slug })
+            .returning({ id: listings.id, slug: listings.slug });
+          await insertListingChildren(tx, inserted.id, writeInput);
+          return inserted;
+        });
+      } catch (error) {
+        const cause = error instanceof Error ? error.cause : undefined;
+        const isSlugConflict = [error, cause].some(
+          (candidate) =>
+            typeof candidate === 'object' &&
+            candidate !== null &&
+            'constraint' in candidate &&
+            candidate.constraint === 'listings_slug_unique',
+        );
+        if (isSlugConflict) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: SLUG_CONFLICT_MESSAGE,
+          });
+        }
+        throw error;
+      }
+    }),
+
+  update: adminProcedure
+    .input(z.object({ id: z.uuid(), listing: listingFormSchema }))
+    .mutation(async ({ ctx, input }) => {
+      const db = ctx.db ?? defaultDb;
+      const writeInput = toListingWriteInput(input.listing);
+
+      try {
+        return await db.transaction(async (tx) => {
+          const [updated] = await tx
+            .update(listings)
+            .set({
+              ...listingColumns(writeInput),
+              ...(writeInput.slug ? { slug: writeInput.slug } : {}),
+            })
+            .where(eq(listings.id, input.id))
+            .returning({ id: listings.id, slug: listings.slug });
+          if (!updated) {
+            throw new TRPCError({
+              code: 'NOT_FOUND',
+              message: 'Listing not found',
+            });
+          }
+
+          await tx
+            .delete(listingImages)
+            .where(eq(listingImages.listingId, input.id));
+          await tx
+            .delete(listingOptionGroups)
+            .where(eq(listingOptionGroups.listingId, input.id));
+          await insertListingChildren(tx, input.id, writeInput);
+          return updated;
+        });
+      } catch (error) {
+        const cause = error instanceof Error ? error.cause : undefined;
+        const isSlugConflict = [error, cause].some(
+          (candidate) =>
+            typeof candidate === 'object' &&
+            candidate !== null &&
+            'constraint' in candidate &&
+            candidate.constraint === 'listings_slug_unique',
+        );
+        if (isSlugConflict) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: SLUG_CONFLICT_MESSAGE,
+          });
+        }
+        throw error;
+      }
+    }),
+
+  delete: adminProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = ctx.db ?? defaultDb;
+      const [deleted] = await db
+        .delete(listings)
+        .where(eq(listings.id, input.id))
+        .returning({ id: listings.id });
+      if (!deleted) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Listing not found',
+        });
+      }
+      return deleted;
     }),
 });

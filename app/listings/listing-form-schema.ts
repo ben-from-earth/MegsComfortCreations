@@ -47,7 +47,8 @@ const listingFormObject = z.object({
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       'Lowercase letters, numbers and dashes',
     )
-    .max(80),
+    .max(80)
+    .or(z.literal('')),
   division: z.enum(SHOP_DIVISION_SLUGS),
   description: z.string().max(5000),
   tagsText: z.string(),

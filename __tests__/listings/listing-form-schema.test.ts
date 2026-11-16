@@ -125,6 +125,16 @@ describe('listingFormSchema', () => {
     );
   });
 
+  test('accepts an empty slug and rejects a malformed one', () => {
+    expect(listingFormSchema.safeParse(listingForm({ slug: '' })).success).toBe(
+      true,
+    );
+    expect(
+      listingFormSchema.safeParse(listingForm({ slug: 'Custom Ornament' }))
+        .success,
+    ).toBe(false);
+  });
+
   test.each(['-1', 'abc', '28.555'])('rejects the price %p', (basePrice) => {
     const result = listingFormSchema.safeParse(listingForm({ basePrice }));
     expect(issue(result, 'basePrice')?.message).toBe(
