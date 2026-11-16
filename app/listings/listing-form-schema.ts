@@ -18,8 +18,9 @@ const STOCK_MESSAGE = 'Enter a whole number, 0 or more';
 const CHAR_LIMIT_MESSAGE = 'Enter a character limit from 1 to 2000';
 const WHOLE_NUMBER = /^\d+$/;
 
+export const DEFAULT_PERSONALIZATION_CHAR_LIMIT = '600';
+
 const listingImageSchema = z.object({
-  id: z.string().optional(),
   url: z.string().url(),
   altText: z.string().max(200),
   mimeType: z.string().nullable().optional(),
@@ -165,7 +166,6 @@ export const listingFormSchema = listingFormObject.superRefine(refineListingForm
 export type ListingFormValues = z.infer<typeof listingFormSchema>;
 
 export type ListingImageRecord = {
-  id: string;
   path: string;
   altText: string;
   mimeType: string | null;
@@ -216,7 +216,6 @@ export type ListingWriteInput = {
   processingTime: string;
   shippingSize: ListingShippingSize;
   images: {
-    id?: string;
     url: string;
     altText: string;
     mimeType: string | null;
@@ -277,7 +276,6 @@ export function toListingFormValues(listing: ListingRecord): ListingFormValues {
     images: listing.images
       .toSorted((left, right) => left.sortOrder - right.sortOrder)
       .map((image) => ({
-        id: image.id,
         url: image.path,
         altText: image.altText,
         mimeType: image.mimeType,
@@ -324,7 +322,6 @@ export function toListingWriteInput(form: ListingFormValues): ListingWriteInput 
     processingTime: form.processingTime,
     shippingSize: form.shippingSize,
     images: form.images.map((image) => ({
-      ...(image.id ? { id: image.id } : {}),
       url: image.url,
       altText: image.altText,
       mimeType: image.mimeType ?? null,

@@ -15,8 +15,7 @@ export default function EditListingPage() {
     return <LoadingWidget message="Loading listing" />;
   }
 
-  const errorCode = listingQuery.error?.data?.code;
-  const isMissing = errorCode === 'NOT_FOUND' || errorCode === 'BAD_REQUEST';
+  const isMissing = listingQuery.error?.data?.code === 'NOT_FOUND';
   if (!listingQuery.data || isMissing) {
     return (
       <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-3 px-10 pt-6 pb-14">

@@ -163,7 +163,6 @@ describe('listing form round-trip', () => {
       personalizationRequired: true,
       images: [
         {
-          id: 'later',
           path: 'https://cdn.example/later.jpg',
           altText: 'Second photo',
           mimeType: 'image/png',
@@ -171,7 +170,6 @@ describe('listing form round-trip', () => {
           sortOrder: 1,
         },
         {
-          id: 'cover',
           path: 'https://cdn.example/cover.jpg',
           altText: '',
           mimeType: null,
@@ -208,14 +206,12 @@ describe('listing form round-trip', () => {
     expect(written.description).toBe('Line one\nLine two');
     expect(written.images).toEqual([
       {
-        id: 'cover',
         url: 'https://cdn.example/cover.jpg',
         altText: '',
         mimeType: null,
         sizeBytes: null,
       },
       {
-        id: 'later',
         url: 'https://cdn.example/later.jpg',
         altText: 'Second photo',
         mimeType: 'image/png',

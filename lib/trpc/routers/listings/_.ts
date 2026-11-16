@@ -24,26 +24,63 @@ import {
   type ListingWriteInput,
 } from '@/listings/listing-form-schema';
 import { SHOP_DIVISION_SLUGS } from '@/shop/shop-divisions';
-import type { ListingInventoryMode } from 'lib/constants/listings';
+import {
+  LISTING_IMAGE_MIME_TYPES,
+  LISTING_LIST_STATUSES,
+  MAX_LISTING_IMAGE_BYTES,
+  MAX_LISTING_IMAGE_MB,
+  type ListingInventoryMode,
+  type ListingListStatus,
+  type ListingStatus,
+} from 'lib/constants/listings';
 import { nextAvailableSlug, toListingSlug } from 'lib/helpers/listing-slug';
 import { persistUploadedImageToS3 } from 'lib/media-storage/local-image-storage';
 import { adminProcedure, router } from 'lib/trpc/trpc';
 
 const SLUG_CONFLICT_MESSAGE = 'That URL is already used by another listing';
-const MAX_LISTING_IMAGE_BYTES = 5 * 1024 * 1024;
-const LISTING_IMAGE_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
 
-const LISTING_LIST_STATUSES = ['active', 'draft', 'sold_out', 'hidden'] as const;
-
-function isSoldOut(row: {
+type ListingStockRow = {
+  status: ListingStatus;
   inventoryMode: ListingInventoryMode;
   stockQuantity: number | null;
-}) {
+};
+
+function isSoldOut(row: ListingStockRow) {
   return row.inventoryMode === 'tracked' && row.stockQuantity === 0;
+}
+
+function matchesListStatus(
+  row: ListingStockRow,
+  status: ListingListStatus | 'all' | undefined,
+) {
+  if (status === undefined || status === 'all') {
+    return true;
+  }
+  const soldOut = isSoldOut(row);
+  if (status === 'sold_out') {
+    return soldOut;
+  }
+  if (status === 'active') {
+    return row.status === 'active' && !soldOut;
+  }
+  return row.status === status;
+}
+
+function throwIfSlugConflict(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined;
+  const isSlugConflict = [error, cause].some(
+    (candidate) =>
+      typeof candidate === 'object' &&
+      candidate !== null &&
+      'constraint' in candidate &&
+      candidate.constraint === 'listings_slug_unique',
+  );
+  if (isSlugConflict) {
+    throw new TRPCError({
+      code: 'CONFLICT',
+      message: SLUG_CONFLICT_MESSAGE,
+    });
+  }
 }
 
 function titleContains(query: string) {
@@ -247,17 +284,7 @@ export const listingsRouter = router({
       }
 
       const rows = matchedRows.flatMap((row) => {
-        const soldOut = isSoldOut(row);
-        if (input.status === 'sold_out' && !soldOut) {
-          return [];
-        }
-        if (input.status === 'active' && (row.status !== 'active' || soldOut)) {
-          return [];
-        }
-        if (
-          (input.status === 'draft' || input.status === 'hidden') &&
-          row.status !== input.status
-        ) {
+        if (!matchesListStatus(row, input.status)) {
           return [];
         }
 
@@ -271,7 +298,7 @@ export const listingsRouter = router({
             title: row.title,
             division: row.division,
             status: row.status,
-            soldOut,
+            soldOut: isSoldOut(row),
             basePriceCents: row.basePriceCents,
             hasOptionSurcharge: groups.some((group) => group.surcharge),
             inventoryMode: row.inventoryMode,
@@ -288,20 +315,8 @@ export const listingsRouter = router({
 
       const countStatus = (
         source: typeof totalRows,
-        status: (typeof LISTING_LIST_STATUSES)[number] | 'all',
-      ) =>
-        source.filter((row) => {
-          if (status === 'all') {
-            return true;
-          }
-          if (status === 'sold_out') {
-            return isSoldOut(row);
-          }
-          if (status === 'active') {
-            return row.status === 'active' && !isSoldOut(row);
-          }
-          return row.status === status;
-        }).length;
+        status: ListingListStatus | 'all',
+      ) => source.filter((row) => matchesListStatus(row, status)).length;
 
       return {
         rows,
@@ -364,12 +379,19 @@ export const listingsRouter = router({
           .orderBy(asc(listingOptionValues.sortOrder)),
       ]);
 
+      const valuesByGroup = new Map<string, typeof values>();
+      for (const value of values) {
+        const current = valuesByGroup.get(value.groupId) ?? [];
+        current.push(value);
+        valuesByGroup.set(value.groupId, current);
+      }
+
       return {
         ...listing,
         images,
         optionGroups: groups.map((group) => ({
           ...group,
-          values: values.filter((value) => value.groupId === group.id),
+          values: valuesByGroup.get(group.id) ?? [],
         })),
       };
     }),
@@ -405,20 +427,7 @@ export const listingsRouter = router({
           return inserted;
         });
       } catch (error) {
-        const cause = error instanceof Error ? error.cause : undefined;
-        const isSlugConflict = [error, cause].some(
-          (candidate) =>
-            typeof candidate === 'object' &&
-            candidate !== null &&
-            'constraint' in candidate &&
-            candidate.constraint === 'listings_slug_unique',
-        );
-        if (isSlugConflict) {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: SLUG_CONFLICT_MESSAGE,
-          });
-        }
+        throwIfSlugConflict(error);
         throw error;
       }
     }),
@@ -456,20 +465,7 @@ export const listingsRouter = router({
           return updated;
         });
       } catch (error) {
-        const cause = error instanceof Error ? error.cause : undefined;
-        const isSlugConflict = [error, cause].some(
-          (candidate) =>
-            typeof candidate === 'object' &&
-            candidate !== null &&
-            'constraint' in candidate &&
-            candidate.constraint === 'listings_slug_unique',
-        );
-        if (isSlugConflict) {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: SLUG_CONFLICT_MESSAGE,
-          });
-        }
+        throwIfSlugConflict(error);
         throw error;
       }
     }),
@@ -512,7 +508,7 @@ export const listingsRouter = router({
       if (fileBuffer.length > MAX_LISTING_IMAGE_BYTES) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: 'Uploaded image is larger than 5 MB.',
+          message: `Uploaded image is larger than ${MAX_LISTING_IMAGE_MB} MB.`,
         });
       }
 

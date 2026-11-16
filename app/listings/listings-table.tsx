@@ -1,21 +1,24 @@
 import Link from 'next/link';
-import { SHOP_DIVISIONS } from '@/shop/shop-divisions';
-import { LOW_STOCK_THRESHOLD } from 'lib/constants/listings';
+import ListingStatusPill from '@/listings/listing-status-pill';
+import { SHOP_DIVISIONS, type ShopDivisionSlug } from '@/shop/shop-divisions';
+import {
+  LOW_STOCK_THRESHOLD,
+  type ListingInventoryMode,
+  type ListingListStatus,
+  type ListingStatus,
+} from 'lib/constants/listings';
 import { formatPriceCents } from 'lib/helpers/money';
-import ListingStatusPill, {
-  type ListingPillStatus,
-} from '@/listings/listing-status-pill';
 
 export type ListingTableRow = {
   id: string;
   slug: string;
   title: string;
-  division: (typeof SHOP_DIVISIONS)[number]['slug'];
-  status: 'draft' | 'active' | 'hidden';
+  division: ShopDivisionSlug;
+  status: ListingStatus;
   soldOut: boolean;
   basePriceCents: number;
   hasOptionSurcharge: boolean;
-  inventoryMode: 'made_to_order' | 'tracked';
+  inventoryMode: ListingInventoryMode;
   stockQuantity: number | null;
   updatedAt: Date;
   coverUrl: string | null;
@@ -53,7 +56,7 @@ function inventoryText(row: ListingTableRow) {
   return { text: `${row.stockQuantity} in stock`, emphasized: false };
 }
 
-function pillStatus(row: ListingTableRow): ListingPillStatus {
+function pillStatus(row: ListingTableRow): ListingListStatus {
   return row.soldOut ? 'sold_out' : row.status;
 }
 

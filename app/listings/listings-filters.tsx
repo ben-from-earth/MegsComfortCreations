@@ -1,23 +1,30 @@
 import { SHOP_DIVISIONS, type ShopDivisionSlug } from '@/shop/shop-divisions';
+import {
+  LISTING_LIST_STATUS_LABELS,
+  LISTING_LIST_STATUSES,
+  type ListingListStatus,
+} from 'lib/constants/listings';
 
 const STATUS_TABS = [
-  { value: null, label: 'All', countKey: 'all' },
-  { value: 'active', label: 'Active', countKey: 'active' },
-  { value: 'draft', label: 'Draft', countKey: 'draft' },
-  { value: 'sold_out', label: 'Sold out', countKey: 'sold_out' },
-  { value: 'hidden', label: 'Hidden', countKey: 'hidden' },
-] as const;
+  { value: null, label: 'All', countKey: 'all' as const },
+  ...LISTING_LIST_STATUSES.map((status) => ({
+    value: status,
+    label: LISTING_LIST_STATUS_LABELS[status],
+    countKey: status,
+  })),
+];
 
-export type ListingStatusFilter = (typeof STATUS_TABS)[number]['value'];
+export type ListingStatusFilter = ListingListStatus | null;
 
-export type ListingStatusCounts = {
-  all: number;
-  active: number;
-  draft: number;
-  sold_out: number;
-  hidden: number;
-};
+export type ListingStatusCounts = Record<'all' | ListingListStatus, number>;
 
+export const EMPTY_LISTING_STATUS_COUNTS = {
+  all: 0,
+  active: 0,
+  draft: 0,
+  sold_out: 0,
+  hidden: 0,
+} as const satisfies ListingStatusCounts;
 
 export default function ListingsFilters({
   searchText,

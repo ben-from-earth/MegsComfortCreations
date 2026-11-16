@@ -1,8 +1,9 @@
 import { useFormContext, useWatch } from 'react-hook-form';
-import type { ListingFormValues } from '@/listings/listing-form-schema';
+import {
+  DEFAULT_PERSONALIZATION_CHAR_LIMIT,
+  type ListingFormValues,
+} from '@/listings/listing-form-schema';
 import { FieldError, fieldLabelClassName, inputClassName } from './editor-card';
-
-const DEFAULT_CHAR_LIMIT = '600';
 
 export default function PersonalizationCard() {
   const {
@@ -18,7 +19,7 @@ export default function PersonalizationCard() {
     const nextEnabled = !getValues('personalization.enabled');
     setValue('personalization.enabled', nextEnabled, { shouldDirty: true });
     if (nextEnabled && getValues('personalization.charLimit').trim() === '') {
-      setValue('personalization.charLimit', DEFAULT_CHAR_LIMIT, {
+      setValue('personalization.charLimit', DEFAULT_PERSONALIZATION_CHAR_LIMIT, {
         shouldDirty: true,
       });
     }

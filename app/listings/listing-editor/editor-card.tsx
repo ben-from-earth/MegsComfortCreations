@@ -11,7 +11,7 @@ export function EditorCard({
   children,
 }: {
   title: string;
-  children: (headingId: string) => ReactNode;
+  children: ReactNode | ((headingId: string) => ReactNode);
 }) {
   const headingId = useId();
   return (
@@ -22,7 +22,7 @@ export function EditorCard({
       <h2 id={headingId} className="m-0 text-base font-black">
         {title}
       </h2>
-      {children(headingId)}
+      {typeof children === 'function' ? children(headingId) : children}
     </section>
   );
 }

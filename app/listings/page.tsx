@@ -5,23 +5,42 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import LoadingWidget from '@/components/shared/loading-widget';
 import ListingsFilters, {
-  type ListingStatusFilter,
+  EMPTY_LISTING_STATUS_COUNTS,
 } from '@/listings/listings-filters';
 import ListingsTable, {
   PlusIcon,
   newListingClassName,
 } from '@/listings/listings-table';
 import { SHOP_DIVISION_SLUGS, type ShopDivisionSlug } from '@/shop/shop-divisions';
+import {
+  LISTING_LIST_STATUSES,
+  type ListingListStatus,
+} from 'lib/constants/listings';
 import { trpc } from 'lib/trpc/client';
-
-const STATUS_FILTERS = ['active', 'draft', 'sold_out', 'hidden'] as const;
 
 function isDivision(value: string | null): value is ShopDivisionSlug {
   return SHOP_DIVISION_SLUGS.some((slug) => slug === value);
 }
 
-function isStatus(value: string | null): value is Exclude<ListingStatusFilter, null> {
-  return STATUS_FILTERS.some((status) => status === value);
+function isStatus(value: string | null): value is ListingListStatus {
+  return LISTING_LIST_STATUSES.some((status) => status === value);
+}
+
+function listingsHref(
+  pathname: string,
+  searchParams: URLSearchParams,
+  updates: Record<string, string | null>,
+) {
+  const params = new URLSearchParams(searchParams.toString());
+  for (const [key, value] of Object.entries(updates)) {
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+  }
+  const next = params.toString();
+  return next ? `${pathname}?${next}` : pathname;
 }
 
 export default function ListingsPage() {
@@ -44,27 +63,13 @@ export default function ListingsPage() {
       return;
     }
     const timeout = window.setTimeout(() => {
-      const params = new URLSearchParams(window.location.search);
-      if (searchText) {
-        params.set('q', searchText);
-      } else {
-        params.delete('q');
-      }
-      const next = params.toString();
-      router.replace(next ? `${pathname}?${next}` : pathname);
+      router.replace(listingsHref(pathname, searchParams, { q: searchText || null }));
     }, 250);
     return () => window.clearTimeout(timeout);
-  }, [searchText, queryFromUrl, pathname, router]);
+  }, [searchText, queryFromUrl, pathname, router, searchParams]);
 
   const replaceFilter = (key: 'division' | 'status', value: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-    const next = params.toString();
-    router.replace(next ? `${pathname}?${next}` : pathname);
+    router.replace(listingsHref(pathname, searchParams, { [key]: value }));
   };
 
   const listQuery = trpc.listings.list.useQuery({
@@ -100,15 +105,7 @@ export default function ListingsPage() {
         onDivisionChange={(next) => replaceFilter('division', next)}
         status={status}
         onStatusChange={(next) => replaceFilter('status', next)}
-        statusCounts={
-          listQuery.data?.statusCounts ?? {
-            all: 0,
-            active: 0,
-            draft: 0,
-            sold_out: 0,
-            hidden: 0,
-          }
-        }
+        statusCounts={listQuery.data?.statusCounts ?? EMPTY_LISTING_STATUS_COUNTS}
       />
 
       {listQuery.isLoading ? <LoadingWidget message="Loading listings" /> : null}

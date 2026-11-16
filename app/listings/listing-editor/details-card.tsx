@@ -19,73 +19,69 @@ export default function DetailsCard({ urlField }: { urlField: ReactNode }) {
 
   return (
     <EditorCard title="Details">
-      {() => (
-        <>
-          <label className={fieldLabelClassName}>
-            Title
-            <input
-              type="text"
-              {...register('title')}
-              className={`${inputClassName} h-[42px] text-[15px] font-bold`}
-            />
-            <FieldError message={errors.title?.message} />
-          </label>
+      <label className={fieldLabelClassName}>
+        Title
+        <input
+          type="text"
+          {...register('title')}
+          className={`${inputClassName} h-[42px] text-[15px] font-bold`}
+        />
+        <FieldError message={errors.title?.message} />
+      </label>
 
-          {urlField}
+      {urlField}
 
-          <div className="flex flex-col gap-1.5">
-            <span id="listing-category-label" className="text-xs font-bold text-[#6b645d]">
-              Shop category
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby="listing-category-label"
-              className="flex flex-wrap gap-2"
-            >
-              {SHOP_DIVISIONS.map((division) => {
-                const checked = divisionField.value === division.slug;
-                return (
-                  <button
-                    key={division.slug}
-                    type="button"
-                    role="radio"
-                    aria-checked={checked}
-                    onClick={() => divisionField.onChange(division.slug)}
-                    className={`h-9 cursor-pointer rounded-full px-3.5 text-[13px] font-extrabold ${
-                      checked
-                        ? 'border border-[#3d3935] bg-[#3d3935] text-white'
-                        : 'border border-[#ddd5cb] bg-white text-[#4a443f]'
-                    }`}
-                  >
-                    {division.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      <div className="flex flex-col gap-1.5">
+        <span id="listing-category-label" className="text-xs font-bold text-[#6b645d]">
+          Shop category
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby="listing-category-label"
+          className="flex flex-wrap gap-2"
+        >
+          {SHOP_DIVISIONS.map((division) => {
+            const checked = divisionField.value === division.slug;
+            return (
+              <button
+                key={division.slug}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                onClick={() => divisionField.onChange(division.slug)}
+                className={`h-9 cursor-pointer rounded-full px-3.5 text-[13px] font-extrabold ${
+                  checked
+                    ? 'border border-[#3d3935] bg-[#3d3935] text-white'
+                    : 'border border-[#ddd5cb] bg-white text-[#4a443f]'
+                }`}
+              >
+                {division.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-          <label className={fieldLabelClassName}>
-            Description
-            <textarea
-              rows={5}
-              maxLength={5000}
-              {...register('description')}
-              className="resize-y rounded-lg border border-[#e0d9d0] bg-[#fcfbf9] px-3 py-2.5 text-sm leading-normal text-[#2b2826] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3d3935]"
-            />
-            <FieldError message={errors.description?.message} />
-          </label>
+      <label className={fieldLabelClassName}>
+        Description
+        <textarea
+          rows={5}
+          maxLength={5000}
+          {...register('description')}
+          className="resize-y rounded-lg border border-[#e0d9d0] bg-[#fcfbf9] px-3 py-2.5 text-sm leading-normal text-[#2b2826] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3d3935]"
+        />
+        <FieldError message={errors.description?.message} />
+      </label>
 
-          <label className={fieldLabelClassName}>
-            <span>
-              Search tags{' '}
-              <span className="font-semibold">
-                Separate with commas. Helps people find it in the shop search.
-              </span>
-            </span>
-            <input type="text" {...register('tagsText')} className={inputClassName} />
-          </label>
-        </>
-      )}
+      <label className={fieldLabelClassName}>
+        <span>
+          Search tags{' '}
+          <span className="font-semibold">
+            Separate with commas. Helps people find it in the shop search.
+          </span>
+        </span>
+        <input type="text" {...register('tagsText')} className={inputClassName} />
+      </label>
     </EditorCard>
   );
 }

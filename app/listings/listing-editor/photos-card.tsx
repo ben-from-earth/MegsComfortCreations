@@ -1,23 +1,25 @@
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 import type { ListingFormValues } from '@/listings/listing-form-schema';
-import { MAX_LISTING_IMAGES } from 'lib/constants/listings';
+import {
+  LISTING_IMAGE_MIME_TYPES,
+  MAX_LISTING_IMAGE_BYTES,
+  MAX_LISTING_IMAGE_MB,
+  MAX_LISTING_IMAGES,
+  type ListingImageMimeType,
+} from 'lib/constants/listings';
 import { readFileAsBase64 } from 'lib/helpers/read-file-as-base64';
 import { trpc } from 'lib/trpc/client';
 import { FieldError, fieldLabelClassName, inputClassName } from './editor-card';
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-const TOO_LARGE_MESSAGE = 'Too large · max 5 MB';
+const TOO_LARGE_MESSAGE = `Too large · max ${MAX_LISTING_IMAGE_MB} MB`;
 const WRONG_TYPE_MESSAGE = 'Use a JPG, PNG or WebP';
 const UPLOAD_FAILED_MESSAGE = 'Upload failed · try again';
 
-type PhotoMimeType = (typeof PHOTO_MIME_TYPES)[number];
-
 type PendingPhoto = { key: string; error: string | null };
 
-function isPhotoMimeType(mimeType: string): mimeType is PhotoMimeType {
-  return PHOTO_MIME_TYPES.some((allowed) => allowed === mimeType);
+function isPhotoMimeType(mimeType: string): mimeType is ListingImageMimeType {
+  return LISTING_IMAGE_MIME_TYPES.some((allowed) => allowed === mimeType);
 }
 
 const tileButtonClassName =
@@ -59,7 +61,7 @@ export default function PhotosCard({ listingKey }: { listingKey: string }) {
   const uploadPhoto = async (
     key: string,
     file: File,
-    mimeType: PhotoMimeType,
+    mimeType: ListingImageMimeType,
   ) => {
     try {
       const dataBase64 = await readFileAsBase64(file);
@@ -101,7 +103,7 @@ export default function PhotosCard({ listingKey }: { listingKey: string }) {
         addedPhotos.push({ key, error: WRONG_TYPE_MESSAGE });
         continue;
       }
-      if (file.size > MAX_PHOTO_BYTES) {
+      if (file.size > MAX_LISTING_IMAGE_BYTES) {
         addedPhotos.push({ key, error: TOO_LARGE_MESSAGE });
         continue;
       }
@@ -146,7 +148,7 @@ export default function PhotosCard({ listingKey }: { listingKey: string }) {
       <input
         ref={fileInputRef}
         type="file"
-        accept={PHOTO_MIME_TYPES.join(',')}
+        accept={LISTING_IMAGE_MIME_TYPES.join(',')}
         multiple
         className="hidden"
         onChange={handleFileInput}

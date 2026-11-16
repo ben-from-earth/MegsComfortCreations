@@ -1,7 +1,10 @@
 'use client';
 
 import ListingEditor from '@/listings/listing-editor/listing-editor';
-import type { ListingFormValues } from '@/listings/listing-form-schema';
+import {
+  DEFAULT_PERSONALIZATION_CHAR_LIMIT,
+  type ListingFormValues,
+} from '@/listings/listing-form-schema';
 
 const NEW_LISTING_VALUES = {
   title: '',
@@ -20,7 +23,7 @@ const NEW_LISTING_VALUES = {
   personalization: {
     enabled: false,
     instructions: '',
-    charLimit: '600',
+    charLimit: DEFAULT_PERSONALIZATION_CHAR_LIMIT,
     required: true,
   },
 } satisfies ListingFormValues;
