@@ -26,9 +26,16 @@ import {
 import { SHOP_DIVISION_SLUGS } from '@/shop/shop-divisions';
 import type { ListingInventoryMode } from 'lib/constants/listings';
 import { nextAvailableSlug, toListingSlug } from 'lib/helpers/listing-slug';
+import { persistUploadedImageToS3 } from 'lib/media-storage/local-image-storage';
 import { adminProcedure, router } from 'lib/trpc/trpc';
 
 const SLUG_CONFLICT_MESSAGE = 'That URL is already used by another listing';
+const MAX_LISTING_IMAGE_BYTES = 5 * 1024 * 1024;
+const LISTING_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
 
 const LISTING_LIST_STATUSES = ['active', 'draft', 'sold_out', 'hidden'] as const;
 
@@ -482,5 +489,70 @@ export const listingsRouter = router({
         });
       }
       return deleted;
+    }),
+
+  uploadImage: adminProcedure
+    .input(
+      z.object({
+        listingKey: z.uuid(),
+        sortOrder: z.number().int().nonnegative(),
+        fileName: z.string().min(1),
+        mimeType: z.enum(LISTING_IMAGE_MIME_TYPES),
+        dataBase64: z.string().min(1),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const fileBuffer = Buffer.from(input.dataBase64, 'base64');
+      if (!fileBuffer || fileBuffer.length === 0) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Uploaded file payload is empty or invalid.',
+        });
+      }
+      if (fileBuffer.length > MAX_LISTING_IMAGE_BYTES) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Uploaded image is larger than 5 MB.',
+        });
+      }
+
+      let detectedMime: string | undefined;
+      try {
+        const { fileTypeFromBuffer } = await import('file-type');
+        detectedMime = (await fileTypeFromBuffer(fileBuffer))?.mime;
+      } catch (error) {
+        if (
+          !(
+            error instanceof Error &&
+            error.message.includes("Cannot find module 'file-type'")
+          )
+        ) {
+          throw error;
+        }
+      }
+      if (
+        detectedMime !== undefined &&
+        !LISTING_IMAGE_MIME_TYPES.some((allowed) => allowed === detectedMime)
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Listing photos must be jpeg, png, or webp.',
+        });
+      }
+
+      const uploadedImage = await persistUploadedImageToS3({
+        imageBuffer: fileBuffer,
+        mediaType: 'listing',
+        mediaId: input.listingKey,
+        sortOrder: input.sortOrder,
+        fileName: input.fileName,
+        mimeType: input.mimeType,
+      });
+
+      return {
+        url: uploadedImage.publicPath,
+        mimeType: uploadedImage.mimeType,
+        sizeBytes: uploadedImage.sizeBytes,
+      };
     }),
 });
