@@ -31,7 +31,10 @@ const eslintConfig = [
   },
 
   {
-    files: ['app/mediacollector/cbb-images.tsx'],
+    files: [
+      'app/mediacollector/cbb-images.tsx',
+      'app/listings/listings-table.tsx',
+    ],
     rules: {
       '@next/next/no-img-element': 'off',
     },

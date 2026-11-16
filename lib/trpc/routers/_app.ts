@@ -3,6 +3,7 @@ import { genresRouter } from './genres/_';
 import { pngRouter } from './png';
 import { databaseRouter } from './database/_';
 import { collectRouter } from './collect/_';
+import { listingsRouter } from './listings/_';
 import { ordersRouter } from './orders/_';
 
 export const appRouter = router({
@@ -10,6 +11,7 @@ export const appRouter = router({
   collect: collectRouter,
   genres: genresRouter,
   png: pngRouter,
+  listings: listingsRouter,
   orders: ordersRouter,
 });
 
