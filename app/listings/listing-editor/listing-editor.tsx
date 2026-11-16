@@ -12,6 +12,8 @@ import {
 } from '@/listings/listing-form-schema';
 import { trpc } from 'lib/trpc/client';
 import DetailsCard, { NewListingUrl, SavedListingUrl } from './details-card';
+import OptionsCard from './options-card';
+import PersonalizationCard from './personalization-card';
 import PhotosCard from './photos-card';
 import PriceInventoryCard from './price-inventory-card';
 import ShippingCard from './shipping-card';
@@ -176,6 +178,8 @@ export default function ListingEditor({
             <DetailsCard
               urlField={listingId === null ? <NewListingUrl /> : <SavedListingUrl />}
             />
+            <OptionsCard />
+            <PersonalizationCard />
           </EditorColumn>
           <EditorColumn className="flex-[1_1_320px]">
             <VisibilityCard />
