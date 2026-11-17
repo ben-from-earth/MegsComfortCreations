@@ -11,6 +11,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
 import { db as defaultDb, type DbExecutor } from '@/db/client';
 import {
   listingImages,
@@ -23,7 +24,10 @@ import {
   toListingWriteInput,
   type ListingWriteInput,
 } from '@/listings/listing-form-schema';
-import { SHOP_DIVISION_SLUGS } from '@/shop/shop-divisions';
+import {
+  SHOP_DIVISION_SLUGS,
+  type ShopDivisionSlug,
+} from '@/shop/shop-divisions';
 import {
   LISTING_IMAGE_MIME_TYPES,
   LISTING_LIST_STATUSES,
@@ -118,6 +122,20 @@ function listingColumns(input: ListingWriteInput) {
     personalizationCharLimit: input.personalization.charLimit,
     personalizationRequired: input.personalization.required,
   };
+}
+
+function revalidateShopListings(
+  pages: { division: ShopDivisionSlug; slug: string }[],
+) {
+  revalidatePath('/shop', 'page');
+  const divisionPaths = new Set<string>();
+  const listingPaths = new Set<string>();
+  for (const page of pages) {
+    divisionPaths.add(`/shop/${page.division}`);
+    listingPaths.add(`/shop/${page.division}/${page.slug}`);
+  }
+  for (const path of divisionPaths) revalidatePath(path, 'page');
+  for (const path of listingPaths) revalidatePath(path, 'page');
 }
 
 async function insertListingChildren(
@@ -404,7 +422,7 @@ export const listingsRouter = router({
       const baseSlug = toListingSlug(writeInput.title) || 'listing';
 
       try {
-        return await db.transaction(async (tx) => {
+        const created = await db.transaction(async (tx) => {
           const takenRows = await tx
             .select({ slug: listings.slug })
             .from(listings)
@@ -426,6 +444,10 @@ export const listingsRouter = router({
           await insertListingChildren(tx, inserted.id, writeInput);
           return inserted;
         });
+        revalidateShopListings([
+          { division: writeInput.division, slug: created.slug },
+        ]);
+        return created;
       } catch (error) {
         throwIfSlugConflict(error);
         throw error;
@@ -439,7 +461,22 @@ export const listingsRouter = router({
       const writeInput = toListingWriteInput(input.listing);
 
       try {
-        return await db.transaction(async (tx) => {
+        const saved = await db.transaction(async (tx) => {
+          const [current] = await tx
+            .select({
+              division: listings.division,
+              slug: listings.slug,
+            })
+            .from(listings)
+            .where(eq(listings.id, input.id))
+            .limit(1);
+          if (!current) {
+            throw new TRPCError({
+              code: 'NOT_FOUND',
+              message: 'Listing not found',
+            });
+          }
+
           const [updated] = await tx
             .update(listings)
             .set({
@@ -462,8 +499,13 @@ export const listingsRouter = router({
             .delete(listingOptionGroups)
             .where(eq(listingOptionGroups.listingId, input.id));
           await insertListingChildren(tx, input.id, writeInput);
-          return updated;
+          return { updated, previous: current };
         });
+        revalidateShopListings([
+          saved.previous,
+          { division: writeInput.division, slug: saved.updated.slug },
+        ]);
+        return saved.updated;
       } catch (error) {
         throwIfSlugConflict(error);
         throw error;
@@ -474,6 +516,21 @@ export const listingsRouter = router({
     .input(z.object({ id: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
       const db = ctx.db ?? defaultDb;
+      const [current] = await db
+        .select({
+          division: listings.division,
+          slug: listings.slug,
+        })
+        .from(listings)
+        .where(eq(listings.id, input.id))
+        .limit(1);
+      if (!current) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Listing not found',
+        });
+      }
+
       const [deleted] = await db
         .delete(listings)
         .where(eq(listings.id, input.id))
@@ -484,6 +541,7 @@ export const listingsRouter = router({
           message: 'Listing not found',
         });
       }
+      revalidateShopListings([current]);
       return deleted;
     }),
 
