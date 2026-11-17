@@ -59,3 +59,4 @@ export type ListingImageMimeType = (typeof LISTING_IMAGE_MIME_TYPES)[number];
 export const MAX_OPTION_GROUPS = 3;
 export const MAX_OPTION_VALUES = 20;
 export const LOW_STOCK_THRESHOLD = 3;
+export const MADE_TO_ORDER_MAX_QUANTITY = 10;

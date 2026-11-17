@@ -9,13 +9,12 @@ import {
 import type { ShopDivisionSlug } from '@/shop/shop-divisions';
 import {
   LOW_STOCK_THRESHOLD,
+  MADE_TO_ORDER_MAX_QUANTITY,
   type ListingInventoryMode,
   type ListingShippingSize,
 } from 'lib/constants/listings';
 
 const NEW_LISTING_WINDOW_MS = 21 * 24 * 60 * 60 * 1000;
-
-export const MADE_TO_ORDER_MAX_QUANTITY = 10;
 
 export const SHOP_LISTING_SORTS = [
   'featured',
