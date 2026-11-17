@@ -24,7 +24,7 @@ const dmSerifDisplay = DM_Serif_Display({
   variable: '--font-dm-serif-display',
 });
 const nunito = Nunito({
-  weight: ['400', '600', '700', '800'],
+  weight: ['400', '600', '700', '800', '900'],
   subsets: ['latin'],
   variable: '--font-nunito',
 });
