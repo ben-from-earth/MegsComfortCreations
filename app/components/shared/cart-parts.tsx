@@ -1,9 +1,12 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
+import Modal from '@/components/ui/modal';
 import { useCart } from 'lib/cart/cart-context';
 import { cartLineNotice } from 'lib/cart/cart-notices';
+import { startCheckout } from 'lib/cart/checkout';
 import type { CartLine } from 'lib/cart/cart-types';
 import { formatPriceCents } from 'lib/helpers/money';
 
@@ -19,7 +22,8 @@ export function CartLineNotice({
 }) {
   const { priceLineFor } = useCart();
   const priceLine = priceLineFor(line.lineId);
-  const notice = priceLine ? cartLineNotice(priceLine) : null;
+  if (!priceLine) return null;
+  const notice = cartLineNotice(priceLine);
   if (!notice) return null;
 
   const toneClassName =
@@ -31,7 +35,7 @@ export function CartLineNotice({
     <p
       className={`m-0 rounded-md px-2.5 py-1.5 text-xs font-extrabold ${toneClassName}`}
     >
-      {priceLine?.status === 'options_changed' ? (
+      {priceLine.status === 'options_changed' ? (
         <Link
           href={`/shop/${line.division}/${line.slug}`}
           onClick={onNavigate}
@@ -43,6 +47,46 @@ export function CartLineNotice({
         notice.text
       )}
     </p>
+  );
+}
+
+export function CartLineCover({
+  line,
+  onNavigate,
+}: {
+  line: CartLine;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Link
+      href={`/shop/${line.division}/${line.slug}`}
+      onClick={onNavigate}
+      tabIndex={-1}
+      aria-hidden="true"
+      className="relative block size-18 flex-none overflow-hidden rounded-lg bg-[#e6dccb]"
+    >
+      {line.coverUrl ? (
+        <Image
+          src={line.coverUrl}
+          alt=""
+          fill
+          unoptimized
+          sizes="72px"
+          className="object-cover"
+        />
+      ) : null}
+    </Link>
+  );
+}
+
+export function CartOptionLabels({ labels }: { labels: string[] }) {
+  if (labels.length === 0) return null;
+  return (
+    <ul className="m-0 flex list-none flex-col p-0 text-xs text-[#6b645d]">
+      {labels.map((label) => (
+        <li key={label}>{label}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -119,8 +163,33 @@ export function CartPricingProgress() {
   );
 }
 
+function CheckoutComingSoonModal({ onClose }: { onClose: () => void }) {
+  const messageId = useId();
+
+  return (
+    <Modal aria-labelledby={messageId} onClose={onClose}>
+      <div className="flex w-[min(400px,100%)] flex-col gap-4 rounded-xl bg-[#f5eee2] p-6 font-(family-name:--font-nunito) text-[#1f1b18] shadow-[0_12px_28px_rgba(31,27,24,.25)]">
+        <p
+          id={messageId}
+          className="m-0 text-base leading-normal font-bold"
+        >
+          Checkout is coming soon. Your cart is saved on this device.
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-11 cursor-pointer self-end rounded-[10px] border-0 bg-[#24493b] px-5 text-sm font-black tracking-[1.2px] text-[#f5eee2] uppercase"
+        >
+          OK
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export function CartCheckoutSummary({ children }: { children?: ReactNode }) {
   const { subtotalCents, hasBlockedLines } = useCart();
+  const [showComingSoon, setShowComingSoon] = useState(false);
 
   return (
     <div className="flex flex-col gap-3">
@@ -136,6 +205,9 @@ export function CartCheckoutSummary({ children }: { children?: ReactNode }) {
       <button
         type="button"
         disabled={hasBlockedLines}
+        onClick={() => {
+          if (startCheckout() === 'coming_soon') setShowComingSoon(true);
+        }}
         className="h-14 w-full cursor-pointer rounded-[10px] border-0 bg-[#24493b] text-[15px] font-black tracking-[1.6px] text-[#f5eee2] uppercase shadow-[0_4px_0_#17302a] disabled:cursor-not-allowed disabled:opacity-60"
       >
         Checkout
@@ -146,6 +218,9 @@ export function CartCheckoutSummary({ children }: { children?: ReactNode }) {
         </p>
       ) : null}
       {children}
+      {showComingSoon ? (
+        <CheckoutComingSoonModal onClose={() => setShowComingSoon(false)} />
+      ) : null}
     </div>
   );
 }

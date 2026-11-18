@@ -310,58 +310,43 @@ export async function listDivisionListings(
   return { cards: sorted.map(toPublicCard), totalCount: rows.length };
 }
 
-export async function listRelated(
+async function listNewestCards(where: SQL | undefined, limit: number) {
+  const idRows = await db
+    .select({ id: listings.id })
+    .from(listings)
+    .where(where)
+    .orderBy(desc(listings.createdAt))
+    .limit(limit);
+
+  if (idRows.length === 0) return [];
+
+  const rows = await loadSortableCards(
+    inArray(
+      listings.id,
+      idRows.map((row) => row.id),
+    ),
+    new Date(),
+  );
+  return sortCards(rows, 'newest').map(toPublicCard);
+}
+
+export function listRelated(
   division: ShopDivisionSlug,
   excludeId: string,
   limit = 4,
 ) {
-  const idRows = await db
-    .select({ id: listings.id })
-    .from(listings)
-    .where(
-      and(
-        eq(listings.division, division),
-        eq(listings.status, 'active'),
-        ne(listings.id, excludeId),
-      ),
-    )
-    .orderBy(desc(listings.createdAt))
-    .limit(limit);
-
-  if (idRows.length === 0) return [];
-
-  const rows = await loadSortableCards(
-    inArray(
-      listings.id,
-      idRows.map((row) => row.id),
+  return listNewestCards(
+    and(
+      eq(listings.division, division),
+      eq(listings.status, 'active'),
+      ne(listings.id, excludeId),
     ),
-    new Date(),
+    limit,
   );
-  return rows
-    .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .map(toPublicCard);
 }
 
-export async function listNewArrivals(limit = 8) {
-  const idRows = await db
-    .select({ id: listings.id })
-    .from(listings)
-    .where(eq(listings.status, 'active'))
-    .orderBy(desc(listings.createdAt))
-    .limit(limit);
-
-  if (idRows.length === 0) return [];
-
-  const rows = await loadSortableCards(
-    inArray(
-      listings.id,
-      idRows.map((row) => row.id),
-    ),
-    new Date(),
-  );
-  return rows
-    .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .map(toPublicCard);
+export function listNewArrivals(limit = 8) {
+  return listNewestCards(eq(listings.status, 'active'), limit);
 }
 
 export async function getListingForShop(

@@ -66,7 +66,7 @@ type CartContextValue = {
   pricingStatus: CartPricingStatus;
   hasBlockedLines: boolean;
   priceLineFor: (lineId: string) => CartPriceLine | undefined;
-  refreshPricing: () => void;
+  refreshPricing: () => Promise<void>;
   addLine: (line: NewCartLine, maxQty: number) => void;
   updateQuantity: (lineId: string, quantity: number) => void;
   removeLine: (lineId: string) => void;
@@ -226,9 +226,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => dispatch({ type: 'clear' }), []);
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
-  const requestPricing = useCallback(() => {
-    void refreshPricing();
-  }, [refreshPricing]);
 
   const value = useMemo<CartContextValue>(() => {
     const lineIds = new Set<string>();
@@ -249,7 +246,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pricingStatus,
       hasBlockedLines,
       priceLineFor,
-      refreshPricing: requestPricing,
+      refreshPricing,
       addLine,
       updateQuantity,
       removeLine,
@@ -265,7 +262,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     isLoaded,
     pricingStatus,
     priceLineFor,
-    requestPricing,
+    refreshPricing,
     addLine,
     updateQuantity,
     removeLine,

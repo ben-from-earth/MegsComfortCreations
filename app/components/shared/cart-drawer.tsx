@@ -1,15 +1,16 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef } from 'react';
 import {
   CartCheckoutSummary,
+  CartLineCover,
   CartLineNotice,
+  CartOptionLabels,
   CartPersonalization,
   CartPricingProgress,
   CartQuantityStepper,
-} from '@/components/shared/cart-line-parts';
+} from '@/components/shared/cart-parts';
 import { lineTotalCents } from 'lib/cart/cart-pricing';
 import { useCart } from 'lib/cart/cart-context';
 import type { CartLine } from 'lib/cart/cart-types';
@@ -22,33 +23,14 @@ type CartDrawerLineProps = {
 };
 
 function CartDrawerLine({ line, onRemove, onNavigate }: CartDrawerLineProps) {
-  const href = `/shop/${line.division}/${line.slug}`;
-
   return (
     <li className="flex flex-col gap-2 border-b border-[#e6dccb] py-4">
       <div className="flex gap-3.5">
-        <Link
-          href={href}
-          onClick={onNavigate}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="relative block size-18 flex-none overflow-hidden rounded-lg bg-[#e6dccb]"
-        >
-          {line.coverUrl ? (
-            <Image
-              src={line.coverUrl}
-              alt=""
-              fill
-              unoptimized
-              sizes="72px"
-              className="object-cover"
-            />
-          ) : null}
-        </Link>
+        <CartLineCover line={line} onNavigate={onNavigate} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-start justify-between gap-3">
             <Link
-              href={href}
+              href={`/shop/${line.division}/${line.slug}`}
               onClick={onNavigate}
               className="text-[15px] leading-[1.3] font-extrabold text-[#1f1b18]"
             >
@@ -58,13 +40,7 @@ function CartDrawerLine({ line, onRemove, onNavigate }: CartDrawerLineProps) {
               {formatPriceCents(lineTotalCents(line))}
             </span>
           </div>
-          {line.optionLabels.length > 0 ? (
-            <ul className="m-0 flex list-none flex-col p-0 text-xs text-[#6b645d]">
-              {line.optionLabels.map((label) => (
-                <li key={label}>{label}</li>
-              ))}
-            </ul>
-          ) : null}
+          <CartOptionLabels labels={line.optionLabels} />
           {line.personalization ? (
             <CartPersonalization text={line.personalization} />
           ) : null}

@@ -198,19 +198,9 @@ export default function ListingBuyBox({
   divisionLabel,
   care,
 }: ListingBuyBoxProps) {
-  const groups = listing.optionGroups.filter(
-    (group) => group.values.length > 0,
-  );
   const [selectedByGroup, setSelectedByGroup] = useState<
     Record<string, string>
-  >(() =>
-    Object.fromEntries(
-      groups.flatMap((group) => {
-        const first = group.values[0];
-        return first ? [[group.id, first.id]] : [];
-      }),
-    ),
-  );
+  >({});
   const [quantity, setQuantity] = useState(1);
   const [personalization, setPersonalization] = useState('');
   const [showPersonalizationError, setShowPersonalizationError] =
@@ -219,17 +209,17 @@ export default function ListingBuyBox({
   const fieldId = useId();
   const { addLine, openDrawer, announce } = useCart();
 
-  const selectedValues = groups.map((group) => ({
-    group,
-    value:
-      group.values.find((value) => value.id === selectedByGroup[group.id]) ??
-      group.values[0],
-  }));
+  const selectedValues = listing.optionGroups.flatMap((group) => {
+    const value =
+      group.values.find((option) => option.id === selectedByGroup[group.id]) ??
+      group.values[0];
+    return value ? [{ group, value }] : [];
+  });
   const unitCents = unitPriceCents(
     listing.basePriceCents,
-    selectedValues.map(({ value }) => value?.priceDeltaCents ?? 0),
+    selectedValues.map(({ value }) => value.priceDeltaCents),
   );
-  const hasPriceOptions = groups.some((group) =>
+  const hasPriceOptions = listing.optionGroups.some((group) =>
     group.values.some((value) => value.priceDeltaCents > 0),
   );
 
@@ -246,7 +236,7 @@ export default function ListingBuyBox({
 
   const selectedSizeName = selectedValues.find(({ group }) =>
     SIZE_GROUP_PATTERN.test(group.name),
-  )?.value?.name;
+  )?.value.name;
   const bookLimitMatch =
     isCustomOrnament && selectedSizeName
       ? BOOK_LIMIT_PATTERN.exec(selectedSizeName)
@@ -282,11 +272,10 @@ export default function ListingBuyBox({
         division: listing.division,
         title: listing.title,
         coverUrl: listing.images[0]?.url ?? null,
-        optionValueIds: selectedValues.flatMap(({ value }) =>
-          value ? [value.id] : [],
-        ),
-        optionLabels: selectedValues.flatMap(({ group, value }) =>
-          value ? [`${group.name}: ${splitValueName(value.name).label}`] : [],
+        optionValueIds: selectedValues.map(({ value }) => value.id),
+        optionLabels: selectedValues.map(
+          ({ group, value }) =>
+            `${group.name}: ${splitValueName(value.name).label}`,
         ),
         personalization:
           listing.personalizationEnabled && trimmedPersonalization
@@ -326,22 +315,20 @@ export default function ListingBuyBox({
         </p>
       </div>
 
-      {selectedValues.map(({ group, value }) =>
-        value ? (
-          <OptionGroupFieldset
-            key={group.id}
-            group={group}
-            selected={value}
-            disabled={listing.soldOut}
-            onSelect={(valueId) =>
-              setSelectedByGroup((current) => ({
-                ...current,
-                [group.id]: valueId,
-              }))
-            }
-          />
-        ) : null,
-      )}
+      {selectedValues.map(({ group, value }) => (
+        <OptionGroupFieldset
+          key={group.id}
+          group={group}
+          selected={value}
+          disabled={listing.soldOut}
+          onSelect={(valueId) =>
+            setSelectedByGroup((current) => ({
+              ...current,
+              [group.id]: valueId,
+            }))
+          }
+        />
+      ))}
 
       {listing.personalizationEnabled ? (
         <div className="flex flex-col gap-2">

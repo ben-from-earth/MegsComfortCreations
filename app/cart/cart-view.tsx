@@ -1,15 +1,16 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   CartCheckoutSummary,
+  CartLineCover,
   CartLineNotice,
+  CartOptionLabels,
   CartPersonalization,
   CartPricingProgress,
   CartQuantityStepper,
-} from '@/components/shared/cart-line-parts';
+} from '@/components/shared/cart-parts';
 import { LAST_SHOP_DIVISION_KEY } from '@/shop/remember-shop-division';
 import { SHOP_DIVISION_SLUGS } from '@/shop/shop-divisions';
 import { useCart } from 'lib/cart/cart-context';
@@ -24,44 +25,20 @@ function CartPageLine({
   line: CartLine;
   onRemove: () => void;
 }) {
-  const href = `/shop/${line.division}/${line.slug}`;
-
   return (
     <li className="flex flex-col gap-2.5 border-b border-[#e6dccb] py-5">
       <div className="grid grid-cols-1 gap-3.5 min-[860px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_auto_96px] min-[860px]:items-start min-[860px]:gap-6">
         <div className="flex items-start gap-3.5">
+          <CartLineCover line={line} />
           <Link
-            href={href}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="relative block size-18 flex-none overflow-hidden rounded-lg bg-[#e6dccb]"
-          >
-            {line.coverUrl ? (
-              <Image
-                src={line.coverUrl}
-                alt=""
-                fill
-                unoptimized
-                sizes="72px"
-                className="object-cover"
-              />
-            ) : null}
-          </Link>
-          <Link
-            href={href}
+            href={`/shop/${line.division}/${line.slug}`}
             className="text-[15px] leading-[1.3] font-extrabold text-[#1f1b18]"
           >
             {line.title}
           </Link>
         </div>
         <div className="flex flex-col gap-1.5">
-          {line.optionLabels.length > 0 ? (
-            <ul className="m-0 flex list-none flex-col p-0 text-xs text-[#6b645d]">
-              {line.optionLabels.map((label) => (
-                <li key={label}>{label}</li>
-              ))}
-            </ul>
-          ) : null}
+          <CartOptionLabels labels={line.optionLabels} />
           {line.personalization ? (
             <CartPersonalization text={line.personalization} />
           ) : null}
@@ -100,7 +77,7 @@ export default function CartView() {
   }, []);
 
   useEffect(() => {
-    if (isLoaded) refreshPricing();
+    if (isLoaded) void refreshPricing();
   }, [isLoaded, refreshPricing]);
 
   return (
