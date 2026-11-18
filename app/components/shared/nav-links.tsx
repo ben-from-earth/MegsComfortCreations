@@ -87,9 +87,7 @@ export default function NavLinks({ isAdmin }: { isAdmin: boolean }) {
 
   for (const { src } of BRUSHES) preload(src, { as: 'image' });
 
-  const isShopCurrent = SHOP_LINKS.some((link) =>
-    isCurrentRoute(pathname, link.href),
-  );
+  const isShopCurrent = isCurrentRoute(pathname, '/shop');
   const activeTab = isShopCurrent
     ? 'shop'
     : ([...PUBLIC_LINKS, ...ADMIN_LINKS].find((link) =>
