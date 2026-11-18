@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, type ReactNode } from 'react';
+import { useCart } from 'lib/cart/cart-context';
 import { unitPriceCents } from 'lib/cart/cart-pricing';
 import {
   LISTING_SHIPPING_SIZE_HELP,
@@ -216,6 +217,7 @@ export default function ListingBuyBox({
     useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fieldId = useId();
+  const { addLine, openDrawer, announce } = useCart();
 
   const selectedValues = groups.map((group) => ({
     group,
@@ -269,7 +271,34 @@ export default function ListingBuyBox({
     }
     if (personalizationBlocked) {
       textareaRef.current?.focus();
+      return;
     }
+
+    const trimmedPersonalization = personalization.trim();
+    addLine(
+      {
+        listingId: listing.id,
+        slug: listing.slug,
+        division: listing.division,
+        title: listing.title,
+        coverUrl: listing.images[0]?.url ?? null,
+        optionValueIds: selectedValues.flatMap(({ value }) =>
+          value ? [value.id] : [],
+        ),
+        optionLabels: selectedValues.flatMap(({ group, value }) =>
+          value ? [`${group.name}: ${splitValueName(value.name).label}`] : [],
+        ),
+        personalization:
+          listing.personalizationEnabled && trimmedPersonalization
+            ? trimmedPersonalization
+            : null,
+        quantity,
+        unitPriceCents: unitCents,
+      },
+      maxQty,
+    );
+    openDrawer();
+    announce('Added to cart');
   }
 
   return (

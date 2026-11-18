@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import CartDrawer from '@/components/shared/cart-drawer';
 import NavBar from '@/components/shared/nav-bar';
 import { DM_Serif_Display, Just_Another_Hand, Nunito } from 'next/font/google';
 import Providers from '@/providers';
@@ -44,6 +45,7 @@ export default function RootLayout({
           <Providers>
             <NavBar />
             {children}
+            <CartDrawer />
           </Providers>
         </TRPCProvider>
       </body>

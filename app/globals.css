@@ -5,6 +5,14 @@
   --color-darkpink: #e1b3b5;
   --color-peach: #f9d4b4;
   --color-green: #a8b7a0;
+
+  --animate-cart-drawer-in: cart-drawer-in 200ms ease-out;
+
+  @keyframes cart-drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
 }
 
 body {

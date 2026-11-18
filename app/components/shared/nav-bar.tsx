@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { DM_Serif_Display } from 'next/font/google';
+import CartButton from '@/components/shared/cart-button';
 import NavLinks from '@/components/shared/nav-links';
 import ProfileButton from '@/components/shared/profile-button';
 import { auth } from 'lib/auth';
@@ -46,6 +47,7 @@ export default async function NavBar() {
 
         <NavLinks isAdmin={session?.user.role === 'admin'} />
 
+        <CartButton />
         <ProfileButton />
       </div>
       <div
