@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import ListingBuyBox from '@/shop/listing-buy-box';
 import ListingCard from '@/shop/listing-card';
 import ListingGallery from '@/shop/listing-gallery';
 import { SHOP_DIVISIONS } from '@/shop/shop-divisions';
@@ -75,7 +76,13 @@ export default async function ShopListingPage({
         <div className="min-w-0 flex-[1_1_520px]">
           <ListingGallery images={listing.images} title={listing.title} />
         </div>
-        <div className="min-w-0 flex-[1_1_420px]" />
+        <div className="min-w-0 flex-[1_1_420px]">
+          <ListingBuyBox
+            listing={listing}
+            divisionLabel={shopDivision.label}
+            care={shopDivision.care}
+          />
+        </div>
       </div>
 
       {related.length > 0 ? (
