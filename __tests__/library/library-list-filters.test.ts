@@ -2,6 +2,7 @@ import {
   libraryPaginationFilterError,
   libraryTitleSearchTerm,
   libraryYearConstraint,
+  missingLibraryDataChecks,
 } from 'lib/trpc/routers/database/library-list-filters';
 
 describe('libraryTitleSearchTerm', () => {
@@ -17,6 +18,29 @@ describe('libraryTitleSearchTerm', () => {
     expect(libraryTitleSearchTerm('2001: A Space Odyssey')).toBe(
       '2001: A Space Odyssey',
     );
+  });
+});
+
+describe('missingLibraryDataChecks', () => {
+  test('lists the empty details each library type still needs', () => {
+    expect(missingLibraryDataChecks('book')).toEqual([
+      'pageCount',
+      'pubYear',
+      'genres',
+      'covers',
+    ]);
+    expect(missingLibraryDataChecks('movie')).toEqual(['year', 'covers']);
+    expect(missingLibraryDataChecks('videoGame')).toEqual([
+      'year',
+      'console',
+      'covers',
+    ]);
+    expect(missingLibraryDataChecks('album')).toEqual([
+      'releaseDate',
+      'spotifyCode',
+      'codeColor',
+      'covers',
+    ]);
   });
 });
 

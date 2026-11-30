@@ -1,11 +1,12 @@
 'use client';
 
-import { use, useCallback, useEffect, useMemo, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { trpc } from 'lib/trpc/client';
 import LoadingWidget from '@/components/shared/loading-widget';
 import SearchIcon from '@mui/icons-material/Search';
 import DownloadIcon from '@mui/icons-material/Download';
+import LockOpenIcon from '@mui/icons-material/LockOpenOutlined';
 import QueryCounter from '@/components/shared/query-counter';
 import MediaCheckboxes, {
   MediaVisibilityMap,
@@ -203,9 +204,11 @@ function ResultsSummary({
 function MediaCollectorContent({
   formId,
   onSubmit,
+  saveDatabaseEdits,
 }: {
   formId: string;
   onSubmit: ReturnType<typeof useCollectorForm>['onSubmit'];
+  saveDatabaseEdits: ReturnType<typeof useCollectorForm>['saveDatabaseEdits'];
 }) {
   const { control, getValues, handleSubmit, setValue } =
     useFormContext<CollectorFormData>();
@@ -244,6 +247,7 @@ function MediaCollectorContent({
   const [unlockedBlockIds, setUnlockedBlockIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
+  const [isSavingAll, startSavingAll] = useTransition();
   const databaseEditContextValue = useMemo<DatabaseEditContextValue>(
     () => ({
       originalsByBlockId: databaseOriginals,
@@ -492,6 +496,76 @@ function MediaCollectorContent({
     return null;
   };
 
+  const handleSaveAll = () => {
+    const collected = getValues('collectedData');
+    const unlocked = collected.filter(
+      (block) => block.isDatabase && unlockedBlockIds.has(block.blockID),
+    );
+    const edits = unlocked.flatMap((block): DatabaseItemEdit[] => {
+      const original = databaseOriginals.get(block.blockID);
+      return original &&
+        countDatabaseItemChanges(diffDatabaseItem(original, block)) > 0
+        ? [{ block, original }]
+        : [];
+    });
+    const editedIds = new Set(edits.map((edit) => edit.block.blockID));
+    setUnlockedBlockIds((current) => {
+      const next = new Set(current);
+      for (const block of unlocked) {
+        if (!editedIds.has(block.blockID)) {
+          next.delete(block.blockID);
+        }
+      }
+      return next;
+    });
+    if (edits.length === 0) {
+      return;
+    }
+    startSavingAll(async () => {
+      const result = await saveDatabaseEdits(edits);
+      const savedCollectedData = applySavedCoverIds(collected, result);
+      const savedBlockById = new Map(
+        savedCollectedData.map((block) => [block.blockID, block]),
+      );
+      const successfulIds = new Set(
+        result.filter((res) => res.success).map((res) => res.blockID),
+      );
+      if (successfulIds.size > 0) {
+        setDatabaseOriginals((current) => {
+          const next = new Map(current);
+          for (const id of successfulIds) {
+            const saved = savedBlockById.get(id);
+            if (saved) {
+              next.set(id, saved);
+            }
+          }
+          return next;
+        });
+        setUnlockedBlockIds((current) => {
+          const next = new Set(current);
+          for (const id of successfulIds) {
+            next.delete(id);
+          }
+          return next;
+        });
+        replace(savedCollectedData);
+      }
+      if (result.every((res) => res.success)) {
+        return;
+      }
+      const failureLines = buildDatabaseSaveFailureDisplayLines(
+        result,
+        savedCollectedData,
+      );
+      setDatabaseSaveFailureLines(failureLines);
+      setBlockIdsWithErrors(
+        failureLines
+          .map((line) => line.blockID)
+          .filter((blockID) => blockID.length > 0),
+      );
+    });
+  };
+
   const downloadPng = async (
     formValues: CollectorFormData,
     savedCollectedData: MediaItemForm[],
@@ -679,36 +753,72 @@ function MediaCollectorContent({
                   databaseCount={databaseResultCount}
                 />
               </div>
-              <div className="flex gap-1 rounded-full border border-[#e6e0d8] bg-white p-1">
-                {resultsFilterOptions.map(({ filter, label, count }) => {
-                  const isActive = resultsFilter === filter;
-                  return (
-                    <button
-                      key={filter}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setResultsFilter(filter)}
-                      className={`h-9.5 cursor-pointer rounded-full border-0 px-4 font-bold ${
-                        isActive
-                          ? 'bg-[#2a4637] text-white'
-                          : 'bg-transparent text-[#2b2826]'
-                      }`}
-                    >
-                      {label}{' '}
-                      <span
-                        className={`font-extrabold ${
+              <div className="flex flex-wrap items-center gap-3">
+                {fields.some(
+                  (field) =>
+                    field.isDatabase && !unlockedBlockIds.has(field.blockID),
+                ) ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setUnlockedBlockIds(
+                        new Set(
+                          fields.flatMap((field) =>
+                            field.isDatabase ? [field.blockID] : [],
+                          ),
+                        ),
+                      )
+                    }
+                    className="flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[#e0d9d0] bg-white px-4 text-[15px] font-extrabold text-[#2b2826]"
+                  >
+                    <LockOpenIcon sx={{ fontSize: 18 }} />
+                    Unlock all
+                  </button>
+                ) : null}
+                {fields.some(
+                  (field) =>
+                    field.isDatabase && unlockedBlockIds.has(field.blockID),
+                ) ? (
+                  <button
+                    type="button"
+                    disabled={isSavingAll}
+                    onClick={handleSaveAll}
+                    className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-[#2a4637] px-5 text-[15px] font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#e3ddd5] disabled:text-[#5f5851]"
+                  >
+                    {isSavingAll ? 'Saving…' : 'Save all'}
+                  </button>
+                ) : null}
+                <div className="flex gap-1 rounded-full border border-[#e6e0d8] bg-white p-1">
+                  {resultsFilterOptions.map(({ filter, label, count }) => {
+                    const isActive = resultsFilter === filter;
+                    return (
+                      <button
+                        key={filter}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setResultsFilter(filter)}
+                        className={`h-9.5 cursor-pointer rounded-full border-0 px-4 font-bold ${
                           isActive
-                            ? ''
-                            : filter === 'new'
-                              ? 'text-[#9a3b26]'
-                              : 'text-[#6b645d]'
+                            ? 'bg-[#2a4637] text-white'
+                            : 'bg-transparent text-[#2b2826]'
                         }`}
                       >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
+                        {label}{' '}
+                        <span
+                          className={`font-extrabold ${
+                            isActive
+                              ? ''
+                              : filter === 'new'
+                                ? 'text-[#9a3b26]'
+                                : 'text-[#6b645d]'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
             {visibleResultCount === 0 ? (
@@ -733,10 +843,14 @@ function MediaCollectorContent({
 }
 
 export default function MediaCollector() {
-  const { form, formId, onSubmit } = useCollectorForm();
+  const { form, formId, onSubmit, saveDatabaseEdits } = useCollectorForm();
   return (
     <Form {...form}>
-      <MediaCollectorContent formId={formId} onSubmit={onSubmit} />
+      <MediaCollectorContent
+        formId={formId}
+        onSubmit={onSubmit}
+        saveDatabaseEdits={saveDatabaseEdits}
+      />
     </Form>
   );
 }

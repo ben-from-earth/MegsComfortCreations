@@ -48,19 +48,27 @@ const pillClassName = 'rounded-full px-2.5 py-1 text-xs font-extrabold';
 const footerButtonClassName =
   'flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] font-bold disabled:cursor-not-allowed';
 
-function LibraryCard({ item }: { item: MediaItemForm }) {
+function LibraryCard({
+  item,
+  isUnlocked,
+  onSetUnlocked,
+}: {
+  item: MediaItemForm;
+  isUnlocked: boolean;
+  onSetUnlocked: (blockID: string, isUnlocked: boolean) => void;
+}) {
   const { refreshLibrary } = useLibraryPageContext();
-  const [isLocked, setIsLocked] = useState(true);
+  const isLocked = !isUnlocked;
   const [baseline, setBaseline] = useState(item);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, startDeleting] = useTransition();
   const { form, formId, onSubmit, submitError } = useLibraryItemForm({
     item,
-    onClose: () => setIsLocked(true),
+    onClose: () => onSetUnlocked(item.blockID, false),
     onEditSuccess: (saved) => {
       setBaseline(saved);
-      setIsLocked(true);
+      onSetUnlocked(item.blockID, false);
     },
   });
   const { mutateAsync: databaseDelete } = trpc.database.delete.useMutation();
@@ -335,7 +343,7 @@ function LibraryCard({ item }: { item: MediaItemForm }) {
               {isLocked ? (
                 <button
                   type="button"
-                  onClick={() => setIsLocked(false)}
+                  onClick={() => onSetUnlocked(item.blockID, true)}
                   className={`${footerButtonClassName} border-[#e0d9d0] bg-white text-[#2b2826]`}
                 >
                   <LockOpenIcon sx={{ fontSize: 16 }} />
@@ -356,7 +364,7 @@ function LibraryCard({ item }: { item: MediaItemForm }) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setIsLocked(true)}
+                  onClick={() => onSetUnlocked(item.blockID, false)}
                   className={`${footerButtonClassName} border-[#e0d9d0] bg-white text-[#2b2826]`}
                 >
                   Cancel
@@ -401,14 +409,22 @@ function LibraryCard({ item }: { item: MediaItemForm }) {
 
 export interface LibraryItemProps {
   item: PostSavedMediaItem;
+  isUnlocked: boolean;
+  onSetUnlocked: (blockID: string, isUnlocked: boolean) => void;
 }
 
-const LibraryItem = memo(function LibraryItem({ item }: LibraryItemProps) {
+const LibraryItem = memo(function LibraryItem({
+  item,
+  isUnlocked,
+  onSetUnlocked,
+}: LibraryItemProps) {
   return (
     <LibraryCard
       item={convertMediaItemToForm({
         item,
       })}
+      isUnlocked={isUnlocked}
+      onSetUnlocked={onSetUnlocked}
     />
   );
 });
