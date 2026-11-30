@@ -186,6 +186,7 @@ export const homeStats = {
   items: [
     { label: 'Handmade since', value: '2021' },
     { label: 'Happy readers', value: '3,500+' },
+    { label: 'Etsy rating', value: '5.0★' },
   ],
 } satisfies HomeStats;
 
