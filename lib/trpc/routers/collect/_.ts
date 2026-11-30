@@ -139,11 +139,11 @@ async function collectSearchItem(
   db: Db,
   type: MediaType,
   title: string,
-  author?: string,
-  movieFormat?: MovieFormat,
-): Promise<{ blocks: MediaItemForm[]; googleApiQueryIncrement: number }> {
+  author: string | undefined,
+  movieFormat: MovieFormat | undefined,
+  todayStr: string,
+): Promise<MediaItemForm[]> {
   const blocks: MediaItemForm[] = [];
-  let googleApiQueryIncrement = 0;
   const format = type === 'movie' ? (movieFormat ?? 'dvd') : undefined;
 
   const mediaSearchData = await searchByTitle(db, type, title, author, format);
@@ -174,7 +174,7 @@ async function collectSearchItem(
             storedAlbum.foundMediaList,
           )),
         );
-        return { blocks, googleApiQueryIncrement };
+        return blocks;
       }
     }
     const coverUrl = lookup.found ? lookup.coverUrl : null;
@@ -205,8 +205,9 @@ async function collectSearchItem(
       isDatabase: false,
     });
   } else {
-    const imagesPromise = getMediaCovers(title, author, type, format);
-    googleApiQueryIncrement += 1;
+    const imagesPromise = getMediaCovers(title, author, type, format, () =>
+      incrementGoogleApiQueryUsage(db, 1, todayStr),
+    );
     if (type === 'book') {
       const [images, bookInfo] = await Promise.all([
         imagesPromise,
@@ -250,7 +251,7 @@ async function collectSearchItem(
     }
   }
 
-  return { blocks, googleApiQueryIncrement };
+  return blocks;
 }
 
 async function incrementGoogleApiQueryUsage(
@@ -342,7 +343,6 @@ async function* collectMediaEvents(
   const todayStr = new Date().toLocaleDateString('en-CA', {
     timeZone: 'America/New_York',
   });
-  let googleApiQueryIncrement = 0;
 
   yield {
     type: 'progress',
@@ -350,15 +350,16 @@ async function* collectMediaEvents(
   };
 
   for (const [index, search] of searches.entries()) {
-    const collected = await collectSearchItem(
-      db,
-      search.type,
-      search.title,
-      search.author,
-      search.movieFormat,
+    blocks.push(
+      ...(await collectSearchItem(
+        db,
+        search.type,
+        search.title,
+        search.author,
+        search.movieFormat,
+        todayStr,
+      )),
     );
-    blocks.push(...collected.blocks);
-    googleApiQueryIncrement += collected.googleApiQueryIncrement;
     yield {
       type: 'progress',
       progress: {
@@ -369,7 +370,6 @@ async function* collectMediaEvents(
     };
   }
 
-  await incrementGoogleApiQueryUsage(db, googleApiQueryIncrement, todayStr);
   yield {
     type: 'progress',
     progress: { phase: 'pickingColors', isComplete: false },

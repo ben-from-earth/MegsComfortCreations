@@ -388,12 +388,12 @@ function MediaCollectorContent({
 
         applyCollectedBlocks(event.blocks, event.pngExportBlockIds);
         setLastSearchedTitles(JSON.stringify(collectionList));
-        const date = new Date().toLocaleDateString('en-CA', {
-          timeZone: 'America/New_York',
-        });
-        void utils.database.getQueryCount.invalidate({ date });
       }
     } finally {
+      const date = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'America/New_York',
+      });
+      void utils.database.getQueryCount.invalidate({ date });
       setLoadingState(null);
     }
   };
