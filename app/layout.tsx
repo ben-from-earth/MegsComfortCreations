@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import CartDrawer from '@/components/shared/cart-drawer';
 import NavBar from '@/components/shared/nav-bar';
 import { DM_Serif_Display, Just_Another_Hand, Nunito } from 'next/font/google';
 import Providers from '@/providers';
@@ -24,7 +25,7 @@ const dmSerifDisplay = DM_Serif_Display({
   variable: '--font-dm-serif-display',
 });
 const nunito = Nunito({
-  weight: ['400', '600', '700', '800'],
+  weight: ['400', '600', '700', '800', '900'],
   subsets: ['latin'],
   variable: '--font-nunito',
 });
@@ -44,6 +45,7 @@ export default function RootLayout({
           <Providers>
             <NavBar />
             {children}
+            <CartDrawer />
           </Providers>
         </TRPCProvider>
       </body>

@@ -147,6 +147,20 @@ Capture durable corrections so agents avoid repeating mistakes and preserve long
 - Correction: Load the env file from inside a script file. Pass the path as an argument only when the process entry is that script.
 - Rule Going Forward: Never pass an env file as a Node entrypoint. A connection string belongs in the process environment, not in a command line or a stack trace.
 
+### 2026-11-16 - Drizzle generate lags the journal
+
+- Area: Drizzle migrations
+- Issue: `drizzle-kit generate` diffs the schema against `app/db/migrations/meta` snapshots, which stop at `0003`, while `0004`–`0010` were hand-written. Generate prompted to rename existing album columns and would have emitted a migration that rebuilds tables already in the database.
+- Correction: Wrote `0011_listings.sql` and its journal entry by hand. Did not apply generate's prompt.
+- Rule Going Forward: Do not run `drizzle-kit generate` while meta snapshots lag the journal. Add the SQL file and journal entry the way `0004`–`0010` were added. Do not answer generate's rename prompts.
+
+### 2026-11-16 - Do not fold a skipped backend step into a UI step
+
+- Area: Proposal execution
+- Issue: Asked for the listings list page (step 6), the agent found the read procedures (step 5) missing and built both in one turn. The plan had been split into backend-only and UI-only steps at the user's request, so the change could not be reviewed or committed as two steps.
+- Correction: The user committed both together as "read procedures"; step 6 was already in that commit.
+- Rule Going Forward: When a requested step depends on an unbuilt earlier step, stop and say so, or do only the earlier step. Never land a backend step and a UI step in the same turn.
+
 ### 2026-11-25 - New S3 uploads must use the cover key prefix
 
 - Area: S3 uploads
@@ -174,3 +188,10 @@ Capture durable corrections so agents avoid repeating mistakes and preserve long
 - Issue: Deleting an order removed the row, then showed “The print file is still in storage” when the dev uploader was denied `s3:DeleteObject`.
 - Correction: Delete the print object first. If that fails, leave the order and show the normal delete error. The uploader still needs `s3:DeleteObject` on the same prefix it can already write.
 - Rule Going Forward: An order delete removes its print object before the row. Do not report a finished delete while the file remains, and do not explain storage leftovers in the UI.
+
+### 2026-11-30 - Listings migration must follow print orders on main
+
+- Area: Drizzle migrations / shop
+- Issue: `0011_listings` is timestamped before `0011_print_orders`. Drizzle applies a migration only when its `when` is newer than the last recorded row, so a database that already applied print orders, including production, would never create the listing tables.
+- Correction: Added `0012_listings_if_missing.sql` after print orders. It creates the listing types and tables only when they are absent.
+- Rule Going Forward: Keep `0011_listings` for databases that already applied it, and keep a newer idempotent migration so databases that already applied print orders still gain the listing tables.

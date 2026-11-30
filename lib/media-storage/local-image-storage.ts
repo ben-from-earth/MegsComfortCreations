@@ -41,9 +41,12 @@ export type PersistExternalImageInput = {
   sortOrder: number;
 };
 
+// Listing photos share the covers key path. `listing` is a filename prefix, not a collector media type.
+export type UploadedImageMediaType = MediaType | 'listing';
+
 export type PersistUploadedImageInput = {
   imageBuffer: Buffer;
-  mediaType: MediaType;
+  mediaType: UploadedImageMediaType;
   mediaId: string;
   sortOrder: number;
   mimeType?: string;
