@@ -321,7 +321,7 @@ UI. Depends on steps 1, 2, and 6.
 - Primary “Create account”. Under it: “We won't email you unless you tick the box above.”
 - Footer: “Already have an account? **Sign in**” to `/login`.
 - Submit `authClient.signUp.email({ name, email, password, orderUpdates })` with `name` from `joinAccountName`.
-- Done step, same route, after success (the session already exists):
+- Done step at `/create-account?step=done`, after success (the session already exists). The page renders it from the session instead of redirecting, because `router.refresh()` would otherwise send a signed-in visitor straight to `/profile`:
   - Green check badge.
   - Title “You're all set, {first name}!” or “You're all set, friend!” when the first name is empty. Subtitle “Your account is ready and you're signed in.”
   - “Your orders and their progress live under **Your orders**.”
