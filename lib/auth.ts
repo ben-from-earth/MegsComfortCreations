@@ -15,7 +15,15 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    disableSignUp: true,
+  },
+  user: {
+    additionalFields: {
+      orderUpdates: {
+        type: 'boolean',
+        defaultValue: false,
+        input: true,
+      },
+    },
   },
   session: {
     expiresIn: 60 * 60 * 24,
