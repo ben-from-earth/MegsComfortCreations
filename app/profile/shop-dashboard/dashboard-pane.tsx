@@ -5,12 +5,12 @@ import {
   type DateRange,
 } from '@/profile/shop-dashboard/sample-data';
 
-const wholeDollars = new Intl.NumberFormat('en-US', {
+export const wholeDollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
   maximumFractionDigits: 0,
 });
-const centDollars = new Intl.NumberFormat('en-US', {
+export const centDollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
 });
@@ -34,7 +34,7 @@ const MONTHS = [
 export const KPI_GRID_CLASS =
   'grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3.5';
 
-const CARD_CLASS =
+export const DASHBOARD_CARD_CLASS =
   'rounded-[14px] bg-[#fffdf8] shadow-[inset_0_0_0_1px_#e6dccb]';
 
 export function KpiCard({
@@ -50,7 +50,7 @@ export function KpiCard({
 }) {
   const up = change >= 0;
   return (
-    <div className={`${CARD_CLASS} flex flex-col gap-1.5 p-[18px]`}>
+    <div className={`${DASHBOARD_CARD_CLASS} flex flex-col gap-1.5 p-[18px]`}>
       <span className="text-xs font-extrabold tracking-[1px] text-[#5b5047] uppercase">
         {label}
       </span>
@@ -123,7 +123,7 @@ function Bar({ value, color }: { value: number; color: string }) {
 
 function RevenueChart() {
   return (
-    <section className={`${CARD_CLASS} flex flex-col gap-4 p-6`}>
+    <section className={`${DASHBOARD_CARD_CLASS} flex flex-col gap-4 p-6`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="m-0 font-(family-name:--font-dm-serif-display) text-[22px] font-normal">
           Revenue by month

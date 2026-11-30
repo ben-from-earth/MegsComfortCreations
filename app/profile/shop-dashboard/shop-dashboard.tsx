@@ -6,6 +6,7 @@ import ProfileDetailsPane from '@/profile/panes/profile-details-pane';
 import ComingSoonPane from '@/profile/shop-dashboard/coming-soon-pane';
 import DashboardPane from '@/profile/shop-dashboard/dashboard-pane';
 import DateRangeControl from '@/profile/shop-dashboard/date-range-control';
+import FinancesPane from '@/profile/shop-dashboard/finances-pane';
 import {
   DEFAULT_DATE_RANGE,
   type DateRange,
@@ -82,6 +83,8 @@ function DashboardPaneBody({
   switch (tab) {
     case 'dashboard':
       return <DashboardPane range={range} />;
+    case 'finances':
+      return <FinancesPane range={range} />;
     case 'details':
       return <ProfileDetailsPane name={owner.name} email={owner.email} />;
     case 'security':
@@ -96,7 +99,6 @@ function DashboardPaneBody({
       );
     case 'messages':
     case 'orders':
-    case 'finances':
     case 'stats':
       return null;
   }

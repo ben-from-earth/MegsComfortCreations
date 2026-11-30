@@ -71,6 +71,69 @@ export const SAMPLE_KPIS = {
   },
 } satisfies Record<DateRange, ShopKpis>;
 
+export type ShopFinances = {
+  sales: number;
+  fees: number;
+  shipping: number;
+  materials: number;
+};
+
+export const SAMPLE_FINANCES = {
+  'last-30-days': { sales: 2480, fees: 98, shipping: 214, materials: 386 },
+  'last-90-days': { sales: 6920, fees: 271, shipping: 590, materials: 1040 },
+  'this-year': { sales: 21350, fees: 835, shipping: 1820, materials: 3210 },
+} satisfies Record<DateRange, ShopFinances>;
+
+export const TAX_SET_ASIDE_RATE = 0.25;
+
+export type ExpenseCategory = 'Materials' | 'Packaging' | 'Supplies';
+
+export type ShopExpense = {
+  id: string;
+  date: string;
+  description: string;
+  category: ExpenseCategory;
+  amount: number;
+};
+
+export const SAMPLE_EXPENSES = [
+  {
+    id: 'exp-1',
+    date: 'Nov 27',
+    description: 'Glass ornament balls (48)',
+    category: 'Materials',
+    amount: 62.4,
+  },
+  {
+    id: 'exp-2',
+    date: 'Nov 22',
+    description: 'Velvet ribbon, 3 colors',
+    category: 'Materials',
+    amount: 28.15,
+  },
+  {
+    id: 'exp-3',
+    date: 'Nov 19',
+    description: 'Sticker paper & laminate',
+    category: 'Materials',
+    amount: 41,
+  },
+  {
+    id: 'exp-4',
+    date: 'Nov 12',
+    description: 'Padded gift boxes (50)',
+    category: 'Packaging',
+    amount: 54.99,
+  },
+  {
+    id: 'exp-5',
+    date: 'Nov 3',
+    description: 'Printer ink',
+    category: 'Supplies',
+    amount: 38.5,
+  },
+] satisfies readonly ShopExpense[];
+
 export const REVENUE_CHART_MAX = 3500;
 
 export const SAMPLE_MONTHLY_REVENUE = {
