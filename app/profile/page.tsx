@@ -1,6 +1,7 @@
 import CustomerProfile from '@/profile/customer-profile';
+import ShopDashboard from '@/profile/shop-dashboard/shop-dashboard';
 import { requireAuthenticatedPageAccess } from 'lib/auth/page-access';
-import { customerProfileTab } from 'lib/auth/profile-tabs';
+import { adminProfileTab, customerProfileTab } from 'lib/auth/profile-tabs';
 
 type ProfilePageProps = {
   searchParams: Promise<{ tab?: string | string[] }>;
@@ -11,10 +12,20 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     requireAuthenticatedPageAccess(),
     searchParams,
   ]);
+  const rawTab = typeof tab === 'string' ? tab : undefined;
+
+  if (session.user.role === 'admin') {
+    return (
+      <ShopDashboard
+        tab={adminProfileTab(rawTab)}
+        owner={{ name: session.user.name, email: session.user.email }}
+      />
+    );
+  }
 
   return (
     <CustomerProfile
-      tab={customerProfileTab(typeof tab === 'string' ? tab : undefined)}
+      tab={customerProfileTab(rawTab)}
       user={{
         name: session.user.name,
         email: session.user.email,
