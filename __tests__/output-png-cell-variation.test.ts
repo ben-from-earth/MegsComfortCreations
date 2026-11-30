@@ -12,10 +12,10 @@ describe('cellVariationFor', () => {
     expect(cellVariationFor(5, 'movie')).toEqual(movieCell);
   });
 
-  test('places an album as two 1 inch covers with a gap on either template', () => {
+  test('places an album as two 1.06 inch covers with a gap on either template', () => {
     const albumCell = {
-      cellWidth: 618,
-      imageWidth: 300,
+      cellWidth: 654,
+      imageWidth: 318,
       pairGap: 18,
       mode: 'album',
     };

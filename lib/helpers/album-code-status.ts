@@ -33,6 +33,13 @@ export function albumCodePair(
   return { title: title.trim(), artist: (artist ?? '').trim() };
 }
 
+export function initialAlbumCodeColor(
+  codeColor: string | null | undefined,
+  palette: readonly string[],
+): string | null {
+  return codeColor ?? palette[0] ?? null;
+}
+
 export function isSameAlbumCodePair(
   left: AlbumCodePair | null | undefined,
   right: AlbumCodePair,

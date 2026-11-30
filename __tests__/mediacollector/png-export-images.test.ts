@@ -166,6 +166,17 @@ describe('buildPNGExportImages', () => {
         },
       ])[0],
     ).not.toHaveProperty('codeUrl');
+    expect(
+      buildPNGExportImages([albumBlock], undefined, {
+        includeAlbumCodes: false,
+      }),
+    ).toStrictEqual<PNGExportImage[]>([
+      {
+        url: 'https://img/rumours.png',
+        type: 'album',
+        spineColor: '#ffffff',
+      },
+    ]);
   });
 
   test('copies a video game console onto the printed image', () => {

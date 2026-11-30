@@ -19,6 +19,7 @@ const validCollectorForm = {
   movieFormat: 'dvd',
   collectedData: [],
   pngExportBlockIds: [],
+  includeAlbumCodesInPng: true,
   pngFormat: '3',
 } satisfies CollectorFormData;
 

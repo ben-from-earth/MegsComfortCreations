@@ -21,6 +21,8 @@ export interface LibraryPageContextValue {
   setYear: Dispatch<SetStateAction<number | undefined>>;
   missingYear: boolean;
   setMissingYear: Dispatch<SetStateAction<boolean>>;
+  missingData: boolean;
+  setMissingData: Dispatch<SetStateAction<boolean>>;
   setArtist: Dispatch<SetStateAction<string>>;
   releaseDateFrom: string;
   setReleaseDateFrom: Dispatch<SetStateAction<string>>;

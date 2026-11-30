@@ -25,6 +25,7 @@ const defaultValues: CollectorFormData = {
   movieFormat: 'dvd',
   collectedData: [],
   pngExportBlockIds: [],
+  includeAlbumCodesInPng: true,
   pngFormat: null,
 };
 
@@ -129,9 +130,13 @@ export function useCollectorForm() {
     return [...saveResult, ...editResults];
   };
 
+  const saveDatabaseEdits = (databaseEdits: DatabaseItemEdit[]) =>
+    Promise.all(databaseEdits.map(saveDatabaseEdit));
+
   return {
     form,
     formId,
     onSubmit,
+    saveDatabaseEdits,
   };
 }

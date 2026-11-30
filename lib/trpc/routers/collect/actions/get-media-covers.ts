@@ -7,9 +7,6 @@ import {
 } from 'lib/constants/movie-formats';
 import axios from 'axios';
 
-const API_KEY = process.env.GOOGLE_SEARCH_API_KEY;
-const CX = process.env.GOOGLE_SEARCH_CX;
-
 export function mediaCoverSearchQuery(
   title: string,
   author: string | undefined,
@@ -40,24 +37,29 @@ export async function getMediaCovers(
   title: string,
   author: string | undefined,
   type: GoogleCoverMediaType,
-  movieFormat?: MovieFormat,
+  movieFormat: MovieFormat | undefined,
+  recordGoogleQuery: () => Promise<void>,
 ) {
   const imgArr: string[] = [];
-  if (!CX || !API_KEY) {
+  const apiKey = process.env.GOOGLE_SEARCH_API_KEY;
+  const cx = process.env.GOOGLE_SEARCH_CX;
+  if (!cx || !apiKey) {
     throw new Error('Google Custom Search API key or CX not set');
   }
   const resultCount = mediaCoverResultCount(type);
   const query = mediaCoverSearchQuery(title, author, type, movieFormat);
   const params = new URLSearchParams({
     q: query,
-    cx: CX,
-    key: API_KEY,
+    cx,
+    key: apiKey,
     searchType: 'image',
     num: String(resultCount),
   });
-  const { data } = await axios.get<{ items?: { link: string }[] }>(
-    `https://www.googleapis.com/customsearch/v1?${params.toString()}`,
-  );
+  const { data } = await axios
+    .get<{
+      items?: { link: string }[];
+    }>(`https://www.googleapis.com/customsearch/v1?${params.toString()}`)
+    .finally(recordGoogleQuery);
   (data.items ?? []).forEach((i) => imgArr.push(i.link));
   const successfulImages = imgArr.length;
   const missing = resultCount - successfulImages;

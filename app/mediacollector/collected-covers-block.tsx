@@ -369,7 +369,6 @@ const CollectedCoversBlock = memo(function CollectedCoversBlock({
         />
       ) : type === 'album' ? (
         <AlbumCodeColorRow
-          spotifyAlbumUri={block?.blockInfo.spotifyAlbumUri}
           codeColor={selectedImage?.codeColor}
           palette={selectedImage?.palette ?? []}
           coverNumber={

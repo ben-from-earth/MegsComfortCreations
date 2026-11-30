@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState, useTransition } from 'react';
+import LockOpenIcon from '@mui/icons-material/LockOpenOutlined';
 import LibraryItem from '@/library/library-item';
 import LibraryPager from '@/library/library-pager';
 import { useLibraryPageContext } from 'lib/context/library-page-context';
@@ -11,12 +12,32 @@ import { MEDIA_TYPE_DEFINITIONS } from 'lib/constants/media-types';
 import { BOOK_SORT_SELECT_OPTIONS } from 'lib/constants/database-sort-options';
 
 export default function LibraryItems() {
-  const { libraryList, sortBy, ascDesc } = useLibraryPageContext();
+  const { libraryList, sortBy, ascDesc, missingData, setMissingData, setPage } =
+    useLibraryPageContext();
   const { type, items, total, min, max } = libraryList;
   const [pendingSaves, setPendingSaves] = useState<
     ReadonlyMap<string, () => Promise<void>>
   >(() => new Map());
   const [isSavingAll, startSavingAll] = useTransition();
+  const [unlockedBlockIds, setUnlockedBlockIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const setBlockUnlocked = useCallback(
+    (blockID: string, isUnlocked: boolean) => {
+      setUnlockedBlockIds((current) => {
+        const next = new Set(current);
+        if (isUnlocked) {
+          next.add(blockID);
+        } else {
+          next.delete(blockID);
+        }
+        return next;
+      });
+    },
+    [],
+  );
+  const hasLockedItems = items.some((item) => !unlockedBlockIds.has(item.id));
+  const hasUnlockedItems = items.some((item) => unlockedBlockIds.has(item.id));
   const registerPendingSave = useCallback<RegisterPendingSave>(
     (blockID, save) => {
       setPendingSaves((current) => new Map(current).set(blockID, save));
@@ -49,28 +70,79 @@ export default function LibraryItems() {
             · sorted by {sortLabel}, {ascDesc === 'asc' ? 'A–Z' : 'Z–A'}
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            {pendingSaves.size > 1 ? (
+            {hasLockedItems ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setUnlockedBlockIds(new Set(items.map((item) => item.id)))
+                }
+                className="flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[#e0d9d0] bg-white px-4 text-[15px] font-extrabold text-[#2b2826]"
+              >
+                <LockOpenIcon sx={{ fontSize: 18 }} />
+                Unlock all
+              </button>
+            ) : null}
+            {hasUnlockedItems ? (
               <button
                 type="button"
                 disabled={isSavingAll}
-                onClick={() =>
+                onClick={() => {
+                  const cleanIds = items.flatMap((item) =>
+                    unlockedBlockIds.has(item.id) && !pendingSaves.has(item.id)
+                      ? [item.id]
+                      : [],
+                  );
+                  if (cleanIds.length > 0) {
+                    setUnlockedBlockIds((current) => {
+                      const next = new Set(current);
+                      for (const id of cleanIds) {
+                        next.delete(id);
+                      }
+                      return next;
+                    });
+                  }
+                  const saves = items.flatMap((item) => {
+                    const save = pendingSaves.get(item.id);
+                    return unlockedBlockIds.has(item.id) && save ? [save] : [];
+                  });
+                  if (saves.length === 0) {
+                    return;
+                  }
                   startSavingAll(async () => {
-                    await Promise.all(
-                      [...pendingSaves.values()].map((save) => save()),
-                    );
-                  })
-                }
-                className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent bg-[#2a4637] px-5 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#e3ddd5] disabled:text-[#5f5851]"
+                    await Promise.all(saves.map((save) => save()));
+                  });
+                }}
+                className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-[#2a4637] px-5 text-[15px] font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#e3ddd5] disabled:text-[#5f5851]"
               >
-                {isSavingAll ? 'Saving…' : `Save all (${pendingSaves.size})`}
+                {isSavingAll ? 'Saving…' : 'Save all'}
               </button>
             ) : null}
+            <button
+              type="button"
+              aria-pressed={missingData}
+              onClick={() => {
+                setPage(1);
+                setMissingData((current) => !current);
+              }}
+              className={`flex h-11 cursor-pointer items-center rounded-full border px-4 text-[15px] font-extrabold ${
+                missingData
+                  ? 'border-[#2a4637] bg-[#2a4637] text-white'
+                  : 'border-[#e0d9d0] bg-white text-[#2b2826]'
+              }`}
+            >
+              Show items with missing data
+            </button>
             <LibraryPager />
           </div>
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(380px,100%),1fr))] items-start gap-5">
           {items.map((item) => (
-            <LibraryItem key={`${type}-${item.id}`} item={item} />
+            <LibraryItem
+              key={`${type}-${item.id}`}
+              item={item}
+              isUnlocked={unlockedBlockIds.has(item.id)}
+              onSetUnlocked={setBlockUnlocked}
+            />
           ))}
         </div>
         {total > 0 ? (

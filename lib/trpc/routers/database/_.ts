@@ -12,6 +12,7 @@ import {
   isNull,
   lte,
   notExists,
+  or,
   sql,
   type Column,
 } from 'drizzle-orm';
@@ -23,6 +24,7 @@ import {
   genres,
   genresBooks,
   googleApiQueryUsage,
+  mediaImageItems,
   movies,
   videoGames,
 } from '@/db/schema';
@@ -48,6 +50,8 @@ import {
   libraryPaginationFilterError,
   libraryTitleSearchTerm,
   libraryYearConstraint,
+  missingLibraryDataChecks,
+  type MissingLibraryDataCheck,
 } from './library-list-filters';
 import {
   mediaItemFormSchema,
@@ -128,6 +132,77 @@ type AlbumEditItem = z.infer<typeof albumEditSchema>;
 type EditableMediaItem = BookEditItem | TitleMediaEditItem | AlbumEditItem;
 
 const ALBUM_ROW_SPINE_COLOR = '#ffffff';
+
+function noStoredCovers(db: Db, itemId: Column, imageParentId: Column) {
+  return notExists(
+    db
+      .select({ id: mediaImageItems.id })
+      .from(mediaImageItems)
+      .where(eq(imageParentId, itemId)),
+  );
+}
+
+function libraryMissingDataFilter(db: Db, type: MediaType) {
+  const conditions = missingLibraryDataChecks(type).map(
+    (check: MissingLibraryDataCheck) => {
+      switch (check) {
+        case 'pageCount':
+          return isNull(books.pageCount);
+        case 'pubYear':
+          return isNull(books.pubYear);
+        case 'genres':
+          return notExists(
+            db
+              .select({ bookId: genresBooks.bookId })
+              .from(genresBooks)
+              .where(eq(genresBooks.bookId, books.id)),
+          );
+        case 'covers':
+          return noStoredCovers(
+            db,
+            type === 'book'
+              ? books.id
+              : type === 'movie'
+                ? movies.id
+                : type === 'videoGame'
+                  ? videoGames.id
+                  : albums.id,
+            type === 'book'
+              ? mediaImageItems.bookId
+              : type === 'movie'
+                ? mediaImageItems.movieId
+                : type === 'videoGame'
+                  ? mediaImageItems.videoGameId
+                  : mediaImageItems.albumId,
+          );
+        case 'year':
+          return isNull(type === 'movie' ? movies.year : videoGames.year);
+        case 'console':
+          return sql`length(btrim(${videoGames.console})) = 0`;
+        case 'releaseDate':
+          return isNull(albums.releaseDate);
+        case 'spotifyCode':
+          return or(
+            isNull(albums.spotifyAlbumUri),
+            sql`length(btrim(${albums.spotifyAlbumUri})) = 0`,
+          );
+        case 'codeColor':
+          return notExists(
+            db
+              .select({ id: mediaImageItems.id })
+              .from(mediaImageItems)
+              .where(
+                and(
+                  eq(mediaImageItems.albumId, albums.id),
+                  sql`length(btrim(${mediaImageItems.codeColor})) > 0`,
+                ),
+              ),
+          );
+      }
+    },
+  );
+  return or(...conditions);
+}
 
 function libraryTitleContains(titleColumn: Column, title: string) {
   return ilike(titleColumn, `%${libraryTitleSearchTerm(title)}%`);
@@ -427,6 +502,7 @@ export const databaseRouter = router({
         title: z.string().optional(),
         year: z.number().int().min(1000).max(9999).optional(),
         missingYear: z.boolean().optional(),
+        missingData: z.boolean().optional(),
         artist: z.string().optional(),
         releaseDateFrom: z
           .string()
@@ -455,6 +531,7 @@ export const databaseRouter = router({
         title,
         year,
         missingYear,
+        missingData,
         artist,
         releaseDateFrom,
         releaseDateTo,
@@ -522,7 +599,11 @@ export const databaseRouter = router({
           title && title.trim().length > 0
             ? ilike(books.title, `%${toTitleSearchTerm(title)}%`)
             : undefined;
-        const whereFilter = and(genreFilter, titleFilter);
+        const whereFilter = and(
+          genreFilter,
+          titleFilter,
+          missingData ? libraryMissingDataFilter(db, 'book') : undefined,
+        );
 
         const [rows, [{ count }]] = await Promise.all([
           db
@@ -594,6 +675,7 @@ export const databaseRouter = router({
         const whereFilter = and(
           hasTitle ? libraryTitleContains(movies.title, title) : undefined,
           libraryYearFilter(movies.year, year, missingYear),
+          missingData ? libraryMissingDataFilter(db, 'movie') : undefined,
         );
         const orderExpression =
           ascDesc === 'asc' ? asc(movies.title) : desc(movies.title);
@@ -644,6 +726,7 @@ export const databaseRouter = router({
         const whereFilter = and(
           hasTitle ? libraryTitleContains(videoGames.title, title) : undefined,
           libraryYearFilter(videoGames.year, year, missingYear),
+          missingData ? libraryMissingDataFilter(db, 'videoGame') : undefined,
         );
         const orderExpression =
           ascDesc === 'asc' ? asc(videoGames.title) : desc(videoGames.title);
@@ -703,6 +786,7 @@ export const databaseRouter = router({
           ? gte(albums.releaseDate, releaseDateFrom)
           : undefined,
         releaseDateTo ? lte(albums.releaseDate, releaseDateTo) : undefined,
+        missingData ? libraryMissingDataFilter(db, 'album') : undefined,
       );
       const orderExpression =
         ascDesc === 'asc' ? asc(albums.title) : desc(albums.title);

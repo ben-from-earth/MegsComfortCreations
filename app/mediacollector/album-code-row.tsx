@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useEffect, useRef, useTransition } from 'react';
 import Image from 'next/image';
 import { trpc } from 'lib/trpc/client';
 import {
@@ -72,7 +72,7 @@ function spotifyAlbumPageUrl(uri: string) {
   return id ? `https://open.spotify.com/album/${id}` : null;
 }
 
-function statusText(status: AlbumCodeStatus, title: string, artist: string) {
+function statusText(status: AlbumCodeStatus, title: string) {
   switch (status) {
     case 'missingName':
       return 'Add a title and artist first';
@@ -83,7 +83,7 @@ function statusText(status: AlbumCodeStatus, title: string, artist: string) {
     case 'generating':
       return 'Searching Spotify…';
     case 'generated':
-      return `${title} · ${artist}`;
+      return '';
     case 'generatedWithoutColor':
       return 'Pick a code color for this cover';
     case 'outOfDate':
@@ -184,7 +184,7 @@ export default function AlbumCodeRow({
     Boolean(codeColor);
   const text =
     !isLocked || status === 'generated'
-      ? statusText(status, pair.title, pair.artist)
+      ? statusText(status, pair.title)
       : spotifyAlbumUri
         ? 'No code color on this cover'
         : 'No code yet';
@@ -213,6 +213,17 @@ export default function AlbumCodeRow({
   };
   const handleGenerate = () =>
     runLookup(!spotifyAlbumUri || !isSameAlbumCodePair(codeGeneratedFor, pair));
+  const generateCodeRef = useRef(handleGenerate);
+  generateCodeRef.current = handleGenerate;
+  const previousCodeColor = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const hadColor = Boolean(previousCodeColor.current);
+    previousCodeColor.current = codeColor ?? null;
+    if (isLocked || hadColor || !codeColor || status !== 'ready') {
+      return;
+    }
+    generateCodeRef.current();
+  }, [codeColor, isLocked, status]);
 
   return (
     <div
@@ -257,22 +268,21 @@ export default function AlbumCodeRow({
           />
         </a>
       ) : null}
-      <span
-        title={
-          status === 'generated'
-            ? `Generated from ${pair.title} by ${pair.artist}`
-            : undefined
-        }
-        className={`min-w-0 flex-1 truncate text-xs font-bold ${
-          status === 'outOfDate'
-            ? 'text-[#8a5a22]'
-            : status === 'noMatch'
-              ? 'text-[#9a3b26]'
-              : 'text-[#6b645d]'
-        }`}
-      >
-        {text}
-      </span>
+      {text ? (
+        <span
+          className={`min-w-0 flex-1 truncate text-xs font-bold ${
+            status === 'outOfDate'
+              ? 'text-[#8a5a22]'
+              : status === 'noMatch'
+                ? 'text-[#9a3b26]'
+                : 'text-[#6b645d]'
+          }`}
+        >
+          {text}
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1" />
+      )}
       {isLocked ? null : status === 'generated' ||
         status === 'generatedWithoutColor' ? (
         <button

@@ -100,8 +100,8 @@ const variation4: Variation = {
   mode: 'pair',
 };
 
-// The canvas prints at 300 DPI, so an album side is 1 inch.
-const ALBUM_SIDE = 300;
+// An album cover is 1.06 inches square. The sheet is 300 DPI.
+const ALBUM_SIDE = Math.round(1.06 * 300);
 const ALBUM_GAP = 18;
 const ALBUM_CODE_WIDTH = 240;
 const albumVariation: Variation = {

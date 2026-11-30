@@ -40,6 +40,7 @@ export const collectorFormSchema = z.object({
   movieFormat: z.enum(MOVIE_FORMATS),
   collectedData: z.array(mediaItemFormSchema),
   pngExportBlockIds: z.array(z.string()),
+  includeAlbumCodesInPng: z.boolean(),
   pngFormat: z
     .enum(PNG_FORMAT_VALUES, {
       error: 'Please select a PNG template option',

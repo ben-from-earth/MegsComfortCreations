@@ -43,6 +43,7 @@ export default function LibraryPage() {
   const [ascDesc, setAscDesc] = useState<'asc' | 'desc'>('asc');
   const [year, setYear] = useState<number | undefined>(undefined);
   const [missingYear, setMissingYear] = useState(false);
+  const [missingData, setMissingData] = useState(false);
   const [artist, setArtist] = useState('');
   const [releaseDateFrom, setReleaseDateFrom] = useState('');
   const [releaseDateTo, setReleaseDateTo] = useState('');
@@ -57,6 +58,7 @@ export default function LibraryPage() {
     title: titleSearch,
     year: missingYear ? undefined : year,
     missingYear: missingYear || undefined,
+    missingData: missingData || undefined,
     artist: artist || undefined,
     releaseDateFrom: releaseDateFrom || undefined,
     releaseDateTo: releaseDateTo || undefined,
@@ -99,6 +101,8 @@ export default function LibraryPage() {
       setYear,
       missingYear,
       setMissingYear,
+      missingData,
+      setMissingData,
       setArtist,
       releaseDateFrom,
       setReleaseDateFrom,
@@ -117,6 +121,7 @@ export default function LibraryPage() {
       genre,
       ascDesc,
       missingYear,
+      missingData,
       releaseDateFrom,
       releaseDateTo,
       paginatedQuery,
