@@ -1,5 +1,6 @@
 import {
   albumCodeStatus,
+  initialAlbumCodeColor,
   type AlbumCodeState,
 } from 'lib/helpers/album-code-status';
 
@@ -18,6 +19,19 @@ const generated: AlbumCodeState = {
   codeStatus: 'generated',
   codeGeneratedFor: { title: 'Rumours', artist: 'Fleetwood Mac' },
 };
+
+describe('initialAlbumCodeColor', () => {
+  test('keeps a color the admin already chose', () => {
+    expect(initialAlbumCodeColor('#112233', ['#aabbcc', '#ffffff'])).toBe(
+      '#112233',
+    );
+  });
+
+  test('uses the first cover color when none is chosen', () => {
+    expect(initialAlbumCodeColor(null, ['#aabbcc', '#ffffff'])).toBe('#aabbcc');
+    expect(initialAlbumCodeColor(undefined, [])).toBeNull();
+  });
+});
 
 describe('albumCodeStatus', () => {
   test('asks for a title and artist before a color', () => {

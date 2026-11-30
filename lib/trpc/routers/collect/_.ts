@@ -24,7 +24,10 @@ import type { CollectorSearchProgress } from '@/mediacollector/collector-search-
 import { persistUploadedImageToS3 } from 'lib/media-storage/local-image-storage';
 import { fetchImageBufferAxios } from 'lib/helpers/output-png';
 import { extractSpinePalette } from 'lib/helpers/spine-palette';
-import { albumCodePair } from 'lib/helpers/album-code-status';
+import {
+  albumCodePair,
+  initialAlbumCodeColor,
+} from 'lib/helpers/album-code-status';
 import sharp from 'sharp';
 
 const SPINE_PALETTE_SAMPLE_SIZE = 64;
@@ -87,13 +90,15 @@ async function addSpinePalettes(blocks: MediaItemForm[]) {
         image.spineColor === UNSET_SPINE_COLOR
           ? (palette[0] ?? image.spineColor)
           : image.spineColor;
+      const codeColor =
+        block.type === 'album' && !block.isDatabase
+          ? initialAlbumCodeColor(image.codeColor, palette)
+          : image.codeColor;
       return {
         ...image,
         palette,
         spineColor,
-        ...(block.type === 'album'
-          ? { codeColor: image.codeColor ?? null }
-          : {}),
+        ...(block.type === 'album' ? { codeColor: codeColor ?? null } : {}),
       };
     });
     if (!block.isDatabase && block.type !== 'album') {
@@ -178,6 +183,7 @@ async function collectSearchItem(
       }
     }
     const coverUrl = lookup.found ? lookup.coverUrl : null;
+    const codeLookup = artist ? albumCodePair(title, artist) : null;
     blocks.push({
       type,
       images: coverUrl
@@ -196,8 +202,12 @@ async function collectSearchItem(
         artist,
         releaseDate: lookup.found ? lookup.releaseDate : null,
         spotifyAlbumUri: lookup.found ? lookup.uri : null,
-        codeGeneratedFor:
-          lookup.found && artist ? albumCodePair(title, artist) : null,
+        ...(codeLookup
+          ? {
+              codeStatus: lookup.found ? 'generated' : 'noMatch',
+              codeGeneratedFor: codeLookup,
+            }
+          : { codeGeneratedFor: null }),
         spineColor: '#ffffff',
         genres: [],
       },

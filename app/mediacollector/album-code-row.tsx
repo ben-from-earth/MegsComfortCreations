@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useEffect, useRef, useTransition } from 'react';
 import Image from 'next/image';
 import { trpc } from 'lib/trpc/client';
 import {
@@ -213,6 +213,17 @@ export default function AlbumCodeRow({
   };
   const handleGenerate = () =>
     runLookup(!spotifyAlbumUri || !isSameAlbumCodePair(codeGeneratedFor, pair));
+  const generateCodeRef = useRef(handleGenerate);
+  generateCodeRef.current = handleGenerate;
+  const previousCodeColor = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const hadColor = Boolean(previousCodeColor.current);
+    previousCodeColor.current = codeColor ?? null;
+    if (isLocked || hadColor || !codeColor || status !== 'ready') {
+      return;
+    }
+    generateCodeRef.current();
+  }, [codeColor, isLocked, status]);
 
   return (
     <div

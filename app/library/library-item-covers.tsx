@@ -4,6 +4,7 @@ import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 import { trpc } from 'lib/trpc/client';
 import { readFileAsBase64 } from 'lib/helpers/read-file-as-base64';
 import { MediaType } from 'lib/constants/media-types';
+import { initialAlbumCodeColor } from 'lib/helpers/album-code-status';
 import { defaultCoverRibbonVariant } from '@/components/shared/default-cover-ribbon';
 import {
   CoverImage,
@@ -94,7 +95,10 @@ export default function LibraryItemCovers({
           selected: true,
           isDefault: false,
           spineColor,
-          codeColor: null,
+          codeColor:
+            type === 'album'
+              ? initialAlbumCodeColor(null, uploadedImage.palette)
+              : null,
           uploaded: true,
           palette: uploadedImage.palette,
         },

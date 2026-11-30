@@ -3,6 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { trpc } from 'lib/trpc/client';
 import { readFileAsBase64 } from 'lib/helpers/read-file-as-base64';
 import { MediaType } from 'lib/constants/media-types';
+import { initialAlbumCodeColor } from 'lib/helpers/album-code-status';
 import { CollectorFormData } from './collector-form/collector-form-schema';
 import {
   CoverImage,
@@ -105,7 +106,10 @@ export default function CBBImages({
           selected: true,
           isDefault: false,
           spineColor: uploadedSpineColor,
-          codeColor: null,
+          codeColor:
+            type === 'album'
+              ? initialAlbumCodeColor(null, uploadedImage.palette)
+              : null,
           uploaded: true,
           palette: uploadedImage.palette,
         },
