@@ -1,5 +1,7 @@
 // Placeholder until purchasing, messages and analytics exist.
 
+import type { OrderStatus } from '@/profile/order-status-pill';
+
 export const DATE_RANGES = [
   { id: 'last-30-days', label: 'Last 30 days' },
   { id: 'last-90-days', label: 'Last 90 days' },
@@ -229,6 +231,172 @@ export const SAMPLE_LISTING_STATS = [
     profitAfterMaterials: 268,
   },
 ] satisfies readonly ListingStats[];
+
+export type ThreadMessage = {
+  from: 'customer' | 'shop';
+  text: string;
+  meta: string;
+};
+
+export type ThreadOrder = {
+  number: string;
+  status: OrderStatus;
+  title: string;
+  details: readonly string[];
+  shipBy: string;
+  bookList?: { books: readonly string[]; more: number };
+  customerLine: string;
+};
+
+export type MessageThread = {
+  id: string;
+  name: string;
+  avatarColor: string;
+  orderLine: string;
+  when: string;
+  needsReply: boolean;
+  messages: readonly ThreadMessage[];
+  order: ThreadOrder;
+  draft: string;
+};
+
+export const SAVED_REPLIES = [
+  {
+    label: 'Holiday shipping',
+    text: "Hi! Orders placed by Dec 10 ship in time for Christmas. Yours is in the queue and I'll keep you posted.",
+  },
+  {
+    label: 'Change request',
+    text: "No problem at all! I've updated your order. Thanks for letting me know before I started.",
+  },
+  {
+    label: 'Thank you',
+    text: 'Thank you so much for your order! I hope it brings you lots of joy.',
+  },
+] as const;
+
+export const SAMPLE_THREADS: readonly MessageThread[] = [
+  {
+    id: 'sam',
+    name: 'Sam Ortiz',
+    avatarColor: '#c4452a',
+    orderLine: 'Order #CC-1047 · Tiny Library Shelf Ornament',
+    when: '2h',
+    needsReply: true,
+    messages: [
+      {
+        from: 'customer',
+        text: "Hi! Is there any way to get this before Christmas? It's a gift for my sister.",
+        meta: 'Sam · 2h ago',
+      },
+    ],
+    order: {
+      number: '#CC-1047',
+      status: 'New',
+      title: 'Tiny Library Shelf Ornament',
+      details: ['Personalized', '8 books'],
+      shipBy: 'Dec 13',
+      bookList: {
+        books: [
+          'Circe / Madeline Miller',
+          'The Night Circus / Erin Morgenstern',
+        ],
+        more: 6,
+      },
+      customerLine: 'Customer since Nov 2026 · 1 order',
+    },
+    draft:
+      "Hi Sam! Yes, if you're happy with it, I can bump your ornament up so it ships by Dec 13 and arrives before Christmas. I'll message you as soon as it's on its way!",
+  },
+  {
+    id: 'hannah',
+    name: 'Hannah Lee',
+    avatarColor: '#3e4a6b',
+    orderLine: 'Order #CC-1036 · Floral Cathedral Bookmark',
+    when: '5h',
+    needsReply: true,
+    messages: [
+      {
+        from: 'customer',
+        text: 'Could I change one tassel to gold? Sorry for the late change!',
+        meta: 'Hannah · 5h ago',
+      },
+    ],
+    order: {
+      number: '#CC-1036',
+      status: 'Ready to ship',
+      title: 'Floral Cathedral Bookmark',
+      details: ['Green tassel', 'Qty 2'],
+      shipBy: 'Dec 2',
+      customerLine: 'Customer since Aug 2026 · 3 orders',
+    },
+    draft:
+      "Hi Hannah! Of course, I've switched one tassel to gold. Your bookmarks are packed and ship tomorrow.",
+  },
+  {
+    id: 'priya',
+    name: 'Priya N.',
+    avatarColor: '#d98b3a',
+    orderLine: 'Question · Custom ornament',
+    when: 'Yesterday',
+    needsReply: true,
+    messages: [
+      {
+        from: 'customer',
+        text: 'Do you do ornaments with more than 10 books? I read a lot this year 😅',
+        meta: 'Priya · yesterday',
+      },
+    ],
+    order: {
+      number: 'No order yet',
+      status: 'Question',
+      title: 'Asking about a 12-book ornament',
+      details: [],
+      shipBy: '—',
+      customerLine: 'Customer since new · no orders yet',
+    },
+    draft:
+      'Hi Priya! I love that you read so much! I can make a larger ornament for up to 14 books. Want me to set up a custom listing for you?',
+  },
+  {
+    id: 'emma',
+    name: 'Emma Reyes',
+    avatarColor: '#24493b',
+    orderLine: 'Order #CC-1042 · Custom Book Ornament',
+    when: 'Nov 26',
+    needsReply: false,
+    messages: [
+      {
+        from: 'customer',
+        text: 'Just sent my list! So excited.',
+        meta: 'Emma · Nov 24',
+      },
+      {
+        from: 'shop',
+        text: "Got it, thank you! I'll send a photo once it's done.",
+        meta: 'You · Nov 26',
+      },
+    ],
+    order: {
+      number: '#CC-1042',
+      status: 'Being made',
+      title: 'Custom Book Ornament',
+      details: ['Medium', 'Antique gold bow'],
+      shipBy: 'Dec 8',
+      bookList: {
+        books: ['The Hobbit / J. R. R. Tolkien', 'Circe / Madeline Miller'],
+        more: 4,
+      },
+      customerLine: 'Customer since Oct 2026 · 3 orders',
+    },
+    draft:
+      "Hi Emma! Your ornament is coming along nicely. I'll send a photo before it ships on Dec 8.",
+  },
+];
+
+export const THREADS_NEEDING_REPLY = SAMPLE_THREADS.filter(
+  (thread) => thread.needsReply,
+).length;
 
 export const REVENUE_CHART_MAX = 3500;
 

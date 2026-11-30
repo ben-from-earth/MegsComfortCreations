@@ -7,8 +7,10 @@ import ComingSoonPane from '@/profile/shop-dashboard/coming-soon-pane';
 import DashboardPane from '@/profile/shop-dashboard/dashboard-pane';
 import DateRangeControl from '@/profile/shop-dashboard/date-range-control';
 import FinancesPane from '@/profile/shop-dashboard/finances-pane';
+import MessagesPane from '@/profile/shop-dashboard/messages-pane';
 import {
   DEFAULT_DATE_RANGE,
+  THREADS_NEEDING_REPLY,
   type DateRange,
 } from '@/profile/shop-dashboard/sample-data';
 import ShopSidebar from '@/profile/shop-dashboard/shop-sidebar';
@@ -88,6 +90,8 @@ function DashboardPaneBody({
       return <FinancesPane range={range} />;
     case 'stats':
       return <StatsPane range={range} />;
+    case 'messages':
+      return <MessagesPane />;
     case 'details':
       return <ProfileDetailsPane name={owner.name} email={owner.email} />;
     case 'security':
@@ -100,7 +104,6 @@ function DashboardPaneBody({
       return (
         <ComingSoonPane description="Add, rename, merge or hide genres used in the Collector and Library." />
       );
-    case 'messages':
     case 'orders':
       return null;
   }
@@ -124,7 +127,7 @@ export default function ShopDashboard({
       <ShopSidebar
         activeTab={tab}
         ownerName={firstName}
-        counts={{ messages: 0, orders: 0 }}
+        counts={{ messages: THREADS_NEEDING_REPLY, orders: 0 }}
       />
       <main className="flex min-w-0 flex-[999_1_640px] flex-col gap-[22px] px-9 pt-7 pb-16">
         <div className="flex flex-wrap items-start justify-between gap-4">
