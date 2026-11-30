@@ -1,7 +1,5 @@
+import { TEXT_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import { PANE_CARD_CLASS } from '@/profile/pane-status';
-
-const TEXT_BUTTON_CLASS =
-  'cursor-pointer border-0 bg-transparent p-0 text-sm font-extrabold text-[#24493b] underline-offset-2 hover:underline';
 
 export default function AddressesPane() {
   return (

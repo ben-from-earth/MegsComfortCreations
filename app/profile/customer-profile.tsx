@@ -9,12 +9,9 @@ import { SAMPLE_ORDERS } from '@/profile/sample-orders';
 import SignOutButton from '@/profile/sign-out-button';
 import { OUTLINED_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import { accountInitials, splitAccountName } from 'lib/auth/account-name';
-import {
-  profileTabHref,
-  type CustomerProfileTab,
-} from 'lib/auth/profile-tabs';
+import { profileTabHref, type CustomerProfileTab } from 'lib/auth/profile-tabs';
 
-export type CustomerProfileUser = {
+type CustomerProfileUser = {
   name: string;
   email: string;
   orderUpdates: boolean;
@@ -160,7 +157,7 @@ export default function CustomerProfile({
               return (
                 <Link
                   key={pane.tab}
-                  href={`/profile${profileTabHref(pane.tab)}`}
+                  href={profileTabHref(pane.tab)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-extrabold no-underline ${isActive ? 'bg-white text-[#1f1b18] shadow-[inset_3px_0_0_#c4452a,0_2px_8px_rgba(60,40,25,.08)]' : 'text-[#3a2f28] hover:bg-[#fbf6ec]'}`}
                 >

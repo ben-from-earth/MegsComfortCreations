@@ -20,8 +20,6 @@ export const adminProfileTabs = [
 
 export type CustomerProfileTab = (typeof customerProfileTabs)[number];
 export type AdminProfileTab = (typeof adminProfileTabs)[number];
-export type ProfileTab = CustomerProfileTab | AdminProfileTab;
-
 const customerDefaultTab = 'orders' satisfies CustomerProfileTab;
 const adminDefaultTab = 'dashboard' satisfies AdminProfileTab;
 
@@ -49,23 +47,6 @@ export function adminProfileTab(
   return allowedTab(adminProfileTabs, raw, adminDefaultTab);
 }
 
-export function profileTab(
-  role: string | null | undefined,
-  raw: string | null | undefined,
-): ProfileTab {
-  return role === 'admin' ? adminProfileTab(raw) : customerProfileTab(raw);
-}
-
-export function profileTabHref(
-  tab: ProfileTab,
-  current?: URLSearchParams | string,
-) {
-  const params =
-    current instanceof URLSearchParams
-      ? new URLSearchParams(current)
-      : new URLSearchParams(
-          current?.startsWith('?') ? current.slice(1) : current,
-        );
-  params.set('tab', tab);
-  return `?${params.toString()}`;
+export function profileTabHref(tab: CustomerProfileTab | AdminProfileTab) {
+  return `/profile?tab=${tab}`;
 }

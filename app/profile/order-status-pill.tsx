@@ -1,4 +1,4 @@
-export const ORDER_STATUS_STYLES = {
+const ORDER_STATUS_STYLES = {
   New: 'bg-[#fbefea] text-[#9a3b26]',
   'Being made': 'bg-[#f6ead6] text-[#6b4a14]',
   'Ready to ship': 'bg-[#e9e6f2] text-[#4b3f8a]',

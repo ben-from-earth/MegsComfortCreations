@@ -12,7 +12,7 @@ export type DateRange = (typeof DATE_RANGES)[number]['id'];
 
 export const DEFAULT_DATE_RANGE: DateRange = 'last-30-days';
 
-export type ShopKpis = {
+type ShopKpis = {
   revenue: number;
   orders: number;
   visits: number;
@@ -73,7 +73,7 @@ export const SAMPLE_KPIS = {
   },
 } satisfies Record<DateRange, ShopKpis>;
 
-export type ShopFinances = {
+type ShopFinances = {
   sales: number;
   fees: number;
   shipping: number;
@@ -90,7 +90,7 @@ export const TAX_SET_ASIDE_RATE = 0.25;
 
 export type ExpenseCategory = 'Materials' | 'Packaging' | 'Supplies';
 
-export type ShopExpense = {
+type ShopExpense = {
   id: string;
   date: string;
   description: string;
@@ -136,7 +136,7 @@ export const SAMPLE_EXPENSES = [
   },
 ] satisfies readonly ShopExpense[];
 
-export type TrafficSource = {
+type TrafficSource = {
   name: string;
   sharePct: number;
   changePct: number;
@@ -159,7 +159,7 @@ export const ORDER_TIME_SLOTS = [
 
 export type OrderHeatLevel = 0 | 1 | 2 | 3 | 4;
 
-export type OrderTimesRow = {
+type OrderTimesRow = {
   day: string;
   dayName: string;
   levels: readonly [
@@ -180,7 +180,7 @@ export const SAMPLE_ORDER_TIMES = [
   { day: 'Sun', dayName: 'Sunday', levels: [2, 3, 4, 2] },
 ] satisfies readonly OrderTimesRow[];
 
-export type ListingStats = {
+type ListingStats = {
   name: string;
   views: number;
   orders: number;
@@ -232,7 +232,7 @@ export const SAMPLE_LISTING_STATS = [
   },
 ] satisfies readonly ListingStats[];
 
-export type ThreadMessage = {
+type ThreadMessage = {
   from: 'customer' | 'shop';
   text: string;
   meta: string;

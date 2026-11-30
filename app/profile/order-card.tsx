@@ -1,7 +1,13 @@
+import { TEXT_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import OrderStatusPill, { type OrderStatus } from '@/profile/order-status-pill';
 import type { ProfileOrder } from '@/profile/sample-orders';
 
-const PROGRESS_STEPS = ['Ordered', 'Being made', 'Shipped', 'Delivered'] as const;
+const PROGRESS_STEPS = [
+  'Ordered',
+  'Being made',
+  'Shipped',
+  'Delivered',
+] as const;
 
 const PROGRESS_INDEX = {
   New: 0,
@@ -11,9 +17,6 @@ const PROGRESS_INDEX = {
   Shipped: 2,
   Delivered: 3,
 } satisfies Record<OrderStatus, number>;
-
-const LINK_BUTTON_CLASS =
-  'cursor-pointer border-0 bg-transparent p-0 text-sm font-extrabold text-[#24493b] underline-offset-2 hover:underline';
 
 function OrderProgress({ status }: { status: OrderStatus }) {
   const current = PROGRESS_INDEX[status];
@@ -84,11 +87,11 @@ export default function OrderCard({ order }: { order: ProfileOrder }) {
           {order.note}
         </p>
         {order.status === 'Shipped' ? (
-          <button type="button" className={LINK_BUTTON_CLASS}>
+          <button type="button" className={TEXT_BUTTON_CLASS}>
             Track package
           </button>
         ) : null}
-        <button type="button" className={LINK_BUTTON_CLASS}>
+        <button type="button" className={TEXT_BUTTON_CLASS}>
           Order details
         </button>
       </footer>

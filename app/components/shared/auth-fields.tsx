@@ -23,7 +23,7 @@ const INPUT_VALID_CLASS =
   'border-[#cfc3b1] focus-visible:border-[#24493b] focus-visible:shadow-[0_0_0_1px_#24493b]';
 const INPUT_INVALID_CLASS = 'border-[#b0533a] shadow-[0_0_0_1px_#b0533a]';
 
-export function useSubmittedError(name: string) {
+function useSubmittedError(name: string) {
   const [, meta] = useField(name);
   const { submitCount } = useFormikContext();
   return submitCount > 0 && meta.error ? meta.error : null;

@@ -37,7 +37,7 @@ export const KPI_GRID_CLASS =
 export const DASHBOARD_CARD_CLASS =
   'rounded-[14px] bg-[#fffdf8] shadow-[inset_0_0_0_1px_#e6dccb]';
 
-export function KpiCard({
+function KpiCard({
   label,
   value,
   change,

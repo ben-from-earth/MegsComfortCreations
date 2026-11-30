@@ -1,4 +1,4 @@
-export type AccountName = {
+type AccountName = {
   firstName: string;
   lastName: string;
 };

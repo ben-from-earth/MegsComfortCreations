@@ -20,7 +20,7 @@ import StatsPane from '@/profile/shop-dashboard/stats-pane';
 import { splitAccountName } from 'lib/auth/account-name';
 import type { AdminProfileTab } from 'lib/auth/profile-tabs';
 
-export type ShopOwner = {
+type ShopOwner = {
   name: string;
   email: string;
 };
@@ -128,7 +128,7 @@ export default function ShopDashboard({
     <div className="flex min-h-screen flex-wrap bg-[#f5eee2] font-(family-name:--font-nunito) text-[#1f1b18]">
       <ShopSidebar
         activeTab={tab}
-        ownerName={firstName}
+        ownerFirstName={firstName}
         counts={{
           messages: THREADS_NEEDING_REPLY,
           orders: SAMPLE_SHOP_ORDERS.length,

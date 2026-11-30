@@ -1,7 +1,7 @@
 // Placeholder until orders are linked to accounts.
 import type { OrderStatus } from '@/profile/order-status-pill';
 
-export type ProfileOrderItem = {
+type ProfileOrderItem = {
   title: string;
   meta: string;
   thumbnailColor: string;

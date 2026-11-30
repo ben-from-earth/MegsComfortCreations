@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { OUTLINED_BUTTON_CLASS } from '@/components/shared/auth-fields';
+import {
+  OUTLINED_BUTTON_CLASS,
+  TEXT_BUTTON_CLASS,
+} from '@/components/shared/auth-fields';
 import OrderStatusPill from '@/profile/order-status-pill';
 import {
   DASHBOARD_CARD_CLASS,
@@ -75,10 +78,7 @@ function ShopOrderRow({ order }: { order: ShopOrder }) {
       </span>
       <div className="flex flex-wrap items-center gap-3">
         {order.custom ? (
-          <Link
-            href="/mediacollector"
-            className="text-sm font-extrabold text-[#24493b] underline-offset-2 hover:underline"
-          >
+          <Link href="/mediacollector" className={TEXT_BUTTON_CLASS}>
             Start in Collector
           </Link>
         ) : null}
@@ -122,10 +122,7 @@ export default function OrdersPane() {
             );
           })}
         </div>
-        <Link
-          href="/orders"
-          className="text-sm font-extrabold text-[#24493b] underline-offset-2 hover:underline"
-        >
+        <Link href="/orders" className={TEXT_BUTTON_CLASS}>
           Open the full Orders page →
         </Link>
       </div>

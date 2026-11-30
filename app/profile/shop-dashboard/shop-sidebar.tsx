@@ -218,15 +218,15 @@ function ItemBadge({
   );
 }
 
-export type SidebarCounts = { messages: number; orders: number };
+type SidebarCounts = { messages: number; orders: number };
 
 export default function ShopSidebar({
   activeTab,
-  ownerName,
+  ownerFirstName,
   counts,
 }: {
   activeTab: AdminProfileTab;
-  ownerName: string;
+  ownerFirstName: string;
   counts: SidebarCounts;
 }) {
   return (
@@ -239,10 +239,12 @@ export default function ShopSidebar({
           aria-hidden="true"
           className="flex size-10 flex-none items-center justify-center rounded-full bg-[#f5eee2] font-(family-name:--font-dm-serif-display) text-xl text-[#24493b]"
         >
-          {ownerName.charAt(0).toUpperCase() || 'M'}
+          {ownerFirstName.charAt(0).toUpperCase()}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[15px] font-black">{ownerName}</span>
+          <span className="truncate text-[15px] font-black">
+            {ownerFirstName}
+          </span>
           <span className="text-xs font-bold text-[#b8c4a7]">Shop manager</span>
         </span>
       </div>
@@ -271,7 +273,7 @@ export default function ShopSidebar({
             return (
               <Link
                 key={item.tab}
-                href={`/profile${profileTabHref(item.tab)}`}
+                href={profileTabHref(item.tab)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`${ITEM_CLASS} ${isActive ? 'bg-[#f5eee2] text-[#24493b]' : 'text-[#f5eee2] hover:bg-[rgba(245,238,226,.08)]'}`}
               >
