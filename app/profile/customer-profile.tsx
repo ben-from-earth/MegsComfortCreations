@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import AddressesPane from '@/profile/panes/addresses-pane';
 import NotificationPreferencesPane from '@/profile/panes/notification-preferences-pane';
 import PasswordSecurityPane from '@/profile/panes/password-security-pane';
 import ProfileDetailsPane from '@/profile/panes/profile-details-pane';
+import YourOrdersPane from '@/profile/panes/your-orders-pane';
+import { SAMPLE_ORDERS } from '@/profile/sample-orders';
 import SignOutButton from '@/profile/sign-out-button';
 import { OUTLINED_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import { accountInitials, splitAccountName } from 'lib/auth/account-name';
@@ -93,8 +96,6 @@ const PANES = [
   icon: ReactNode;
 }[];
 
-const ORDER_COUNT = 0;
-
 function CustomerPane({
   tab,
   user,
@@ -110,8 +111,9 @@ function CustomerPane({
     case 'security':
       return <PasswordSecurityPane />;
     case 'orders':
+      return <YourOrdersPane />;
     case 'addresses':
-      return null;
+      return <AddressesPane />;
   }
 }
 
@@ -170,7 +172,7 @@ export default function CustomerProfile({
                   <span className="min-w-0 flex-1">{pane.label}</span>
                   {pane.tab === 'orders' ? (
                     <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#ebe2d3] px-2 text-xs font-black text-[#3a2f28]">
-                      {ORDER_COUNT}
+                      {SAMPLE_ORDERS.length}
                     </span>
                   ) : null}
                 </Link>
