@@ -24,3 +24,148 @@ body {
   inherits: false;
   initial-value: 0px;
 }
+
+.loading-spine {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: 2.8s cubic-bezier(0.3, 0.7, 0.3, 1) infinite both;
+}
+.loading-spine:nth-child(1) {
+  animation-name: book-1;
+}
+.loading-spine:nth-child(2) {
+  animation-name: book-2;
+}
+.loading-spine:nth-child(3) {
+  animation-name: book-3;
+}
+.loading-spine:nth-child(4) {
+  animation-name: book-4;
+}
+.loading-spine:nth-child(5) {
+  animation-name: book-5;
+}
+@keyframes book-1 {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  7% {
+    opacity: 1;
+    transform: translateY(2px) rotate(0);
+  }
+  10% {
+    transform: translateY(0);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) rotate(4deg);
+  }
+}
+@keyframes book-2 {
+  0%,
+  11% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(2px) rotate(0);
+  }
+  21% {
+    transform: translateY(0);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) rotate(4deg);
+  }
+}
+@keyframes book-3 {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  29% {
+    opacity: 1;
+    transform: translateY(2px) rotate(0);
+  }
+  32% {
+    transform: translateY(0);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) rotate(4deg);
+  }
+}
+@keyframes book-4 {
+  0%,
+  33% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(2px) rotate(0);
+  }
+  43% {
+    transform: translateY(0);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) rotate(4deg);
+  }
+}
+@keyframes book-5 {
+  0%,
+  44% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  51% {
+    opacity: 1;
+    transform: translateY(2px) rotate(0);
+  }
+  54% {
+    transform: translateY(0) rotate(0);
+  }
+  62% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  68%,
+  78% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-spine {
+    animation: none;
+    opacity: 1;
+  }
+}

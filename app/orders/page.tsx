@@ -110,7 +110,7 @@ export default function OrdersPage() {
         }
       />
 
-      {listQuery.isLoading ? <LoadingWidget message="Loading orders" /> : null}
+      {listQuery.isLoading ? <LoadingWidget message="Loading orders" overlay /> : null}
       {listQuery.error ? (
         <p className="m-0 text-sm font-semibold text-[#9a3b26]">
           Couldn’t load orders. Try again.
