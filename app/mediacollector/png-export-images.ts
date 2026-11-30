@@ -38,7 +38,9 @@ export function blocksInExportOrder(
 export function buildPNGExportImages(
   collectedData: MediaItemForm[],
   pngExportBlockIds?: readonly string[],
+  options?: { includeAlbumCodes?: boolean },
 ): PNGExportImage[] {
+  const includeAlbumCodes = options?.includeAlbumCodes !== false;
   return blocksInExportOrder(collectedData, pngExportBlockIds).flatMap((block) => {
     const image = getImageForPNG(block);
     if (!image) {
@@ -47,7 +49,10 @@ export function buildPNGExportImages(
 
     const { spotifyAlbumUri } = block.blockInfo;
     const codeUrl =
-      block.type === 'album' && spotifyAlbumUri && image.codeColor
+      includeAlbumCodes &&
+      block.type === 'album' &&
+      spotifyAlbumUri &&
+      image.codeColor
         ? spotifyCodeUrl(spotifyAlbumUri, image.codeColor)
         : null;
 

@@ -12,6 +12,7 @@ import MediaCheckboxes, {
 } from '@/mediacollector/media-checkboxes';
 import MediaInputs from '@/mediacollector/media-inputs';
 import PNGFormatPicker from '@/mediacollector/png-format-picker';
+import IncludeAlbumCodesOption from '@/mediacollector/include-album-codes-option';
 import DatabaseSaveFailureBody from '@/mediacollector/database-save-failure-body';
 import TitleBlockContainer, {
   type ResultsFilter,
@@ -498,6 +499,7 @@ function MediaCollectorContent({
     const images = buildPNGExportImages(
       savedCollectedData,
       formValues.pngExportBlockIds,
+      { includeAlbumCodes: formValues.includeAlbumCodesInPng },
     );
     const template = formValues.pngFormat === '5' ? 5 : 3;
     const { draft, missingCoverTitles } = buildCollectorOrderDraft({
@@ -620,6 +622,7 @@ function MediaCollectorContent({
               <div className="flex flex-[1_1_250px] flex-col gap-3.5 border-l border-[#ece6de] pl-7">
                 <h2 className={sectionHeadingClassName}>3 · Export</h2>
                 <PNGFormatPicker />
+                <IncludeAlbumCodesOption />
                 <ExportButton
                   hasResults={fields.length > 0}
                   lastSearchedTitles={lastSearchedTitles}

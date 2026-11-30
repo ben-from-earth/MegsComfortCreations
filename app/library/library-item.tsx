@@ -301,7 +301,6 @@ function LibraryCard({ item }: { item: MediaItemForm }) {
             />
           ) : type === 'album' ? (
             <AlbumCodeColorRow
-              spotifyAlbumUri={blockInfo.spotifyAlbumUri}
               codeColor={selectedImage?.codeColor}
               palette={selectedImage?.palette ?? []}
               coverNumber={

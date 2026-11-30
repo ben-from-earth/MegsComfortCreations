@@ -1,64 +1,6 @@
-import Image from 'next/image';
 import ColorizeIcon from '@mui/icons-material/Colorize';
-import { spotifyCodeUrl } from 'lib/trpc/routers/collect/actions/spotify-code';
-
-const GHOST_BAR_HEIGHTS = [
-  8, 11, 6.5, 12.5, 9.5, 14, 8, 11, 6.5, 9.5, 12.5, 5, 12.5, 9.5, 6.5, 11, 8,
-  14, 9.5, 12.5, 6.5, 11, 8,
-];
-
-function MiniCode({
-  spotifyAlbumUri,
-  codeColor,
-}: {
-  spotifyAlbumUri: string | null | undefined;
-  codeColor: string | null | undefined;
-}) {
-  const previewUrl =
-    spotifyAlbumUri && codeColor
-      ? spotifyCodeUrl(spotifyAlbumUri, codeColor)
-      : null;
-
-  if (previewUrl) {
-    return (
-      <span
-        aria-hidden="true"
-        className="relative h-5.5 w-13.5 shrink-0 overflow-hidden rounded-sm shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]"
-        style={{ backgroundColor: codeColor ?? undefined }}
-      >
-        <Image
-          src={previewUrl}
-          alt=""
-          fill
-          sizes="54px"
-          unoptimized
-          loader={({ src }) => src}
-          className="object-contain"
-        />
-      </span>
-    );
-  }
-
-  return (
-    <span
-      aria-hidden="true"
-      className="box-border flex h-5.5 w-13.5 shrink-0 items-center justify-between overflow-hidden rounded-sm px-1 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]"
-      style={{ backgroundColor: codeColor ?? '#efe9e2' }}
-    >
-      <span className="mr-1 h-3.5 w-3.5 shrink-0 rounded-full bg-[#1f1b18] opacity-35" />
-      {GHOST_BAR_HEIGHTS.map((height, index) => (
-        <span
-          key={index}
-          className="w-px shrink-0 rounded-full bg-[#1f1b18] opacity-35"
-          style={{ height }}
-        />
-      ))}
-    </span>
-  );
-}
 
 export interface AlbumCodeColorRowProps {
-  spotifyAlbumUri: string | null | undefined;
   codeColor: string | null | undefined;
   palette: string[];
   coverNumber: number | null;
@@ -68,7 +10,6 @@ export interface AlbumCodeColorRowProps {
 }
 
 export default function AlbumCodeColorRow({
-  spotifyAlbumUri,
   codeColor,
   palette,
   coverNumber,
@@ -108,7 +49,6 @@ export default function AlbumCodeColorRow({
           : 'bg-[#f7f4f0]'
       }`}
     >
-      <MiniCode spotifyAlbumUri={spotifyAlbumUri} codeColor={chosenColor} />
       <div className="flex min-w-0 flex-1 flex-col gap-px">
         <span className="text-xs font-extrabold">Code color</span>
         <span

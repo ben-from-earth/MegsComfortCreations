@@ -25,6 +25,7 @@ const defaultValues: CollectorFormData = {
   movieFormat: 'dvd',
   collectedData: [],
   pngExportBlockIds: [],
+  includeAlbumCodesInPng: true,
   pngFormat: null,
 };
 
