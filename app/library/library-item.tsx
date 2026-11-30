@@ -187,7 +187,7 @@ function LibraryCard({ item }: { item: MediaItemForm }) {
                   <CoverImage
                     url={selectedImage.url}
                     alt={`${blockInfo.title} cover`}
-                    fit={isThreeDsGame ? 'fill' : 'cover'}
+                    fit="fill"
                   />
                 </div>
               ) : null}
@@ -206,6 +206,7 @@ function LibraryCard({ item }: { item: MediaItemForm }) {
                     <CoverImage
                       url={selectedImage.url}
                       alt={`${blockInfo.title} cover`}
+                      fit="fill"
                     />
                   </div>
                 </div>
