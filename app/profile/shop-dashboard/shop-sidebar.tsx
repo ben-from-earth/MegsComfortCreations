@@ -110,7 +110,12 @@ const GROUPS: readonly SidebarGroup[] = [
   {
     title: null,
     items: [
-      { kind: 'tab', tab: 'dashboard', label: 'Dashboard', icon: ICONS.dashboard },
+      {
+        kind: 'tab',
+        tab: 'dashboard',
+        label: 'Dashboard',
+        icon: ICONS.dashboard,
+      },
       {
         kind: 'tab',
         tab: 'messages',
@@ -125,7 +130,12 @@ const GROUPS: readonly SidebarGroup[] = [
         icon: ICONS.orders,
         badge: 'orders',
       },
-      { kind: 'link', href: '/listings', label: 'Listings', icon: ICONS.listings },
+      {
+        kind: 'link',
+        href: '/listings',
+        label: 'Listings',
+        icon: ICONS.listings,
+      },
       { kind: 'tab', tab: 'finances', label: 'Finances', icon: ICONS.finances },
       { kind: 'tab', tab: 'stats', label: 'Stats', icon: ICONS.stats },
     ],

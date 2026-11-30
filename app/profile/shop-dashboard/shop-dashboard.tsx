@@ -1,9 +1,15 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import PasswordSecurityPane from '@/profile/panes/password-security-pane';
 import ProfileDetailsPane from '@/profile/panes/profile-details-pane';
 import ComingSoonPane from '@/profile/shop-dashboard/coming-soon-pane';
+import DashboardPane from '@/profile/shop-dashboard/dashboard-pane';
+import DateRangeControl from '@/profile/shop-dashboard/date-range-control';
+import {
+  DEFAULT_DATE_RANGE,
+  type DateRange,
+} from '@/profile/shop-dashboard/sample-data';
 import ShopSidebar from '@/profile/shop-dashboard/shop-sidebar';
 import { splitAccountName } from 'lib/auth/account-name';
 import type { AdminProfileTab } from 'lib/auth/profile-tabs';
@@ -62,14 +68,20 @@ function useLocalGreeting() {
   );
 }
 
+const RANGE_TABS = new Set<AdminProfileTab>(['dashboard', 'finances', 'stats']);
+
 function DashboardPaneBody({
   tab,
   owner,
+  range,
 }: {
   tab: AdminProfileTab;
   owner: ShopOwner;
+  range: DateRange;
 }) {
   switch (tab) {
+    case 'dashboard':
+      return <DashboardPane range={range} />;
     case 'details':
       return <ProfileDetailsPane name={owner.name} email={owner.email} />;
     case 'security':
@@ -82,7 +94,6 @@ function DashboardPaneBody({
       return (
         <ComingSoonPane description="Add, rename, merge or hide genres used in the Collector and Library." />
       );
-    case 'dashboard':
     case 'messages':
     case 'orders':
     case 'finances':
@@ -99,6 +110,7 @@ export default function ShopDashboard({
   owner: ShopOwner;
 }) {
   const greeting = useLocalGreeting();
+  const [range, setRange] = useState<DateRange>(DEFAULT_DATE_RANGE);
   const firstName = splitAccountName(owner.name).firstName || 'Meg';
   const copy = PANE_COPY[tab];
   const title = tab === 'dashboard' ? `${greeting}, ${firstName}` : copy.title;
@@ -120,8 +132,11 @@ export default function ShopDashboard({
               {copy.subtitle}
             </p>
           </div>
+          {RANGE_TABS.has(tab) ? (
+            <DateRangeControl value={range} onChange={setRange} />
+          ) : null}
         </div>
-        <DashboardPaneBody tab={tab} owner={owner} />
+        <DashboardPaneBody tab={tab} owner={owner} range={range} />
       </main>
     </div>
   );
