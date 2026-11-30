@@ -134,6 +134,102 @@ export const SAMPLE_EXPENSES = [
   },
 ] satisfies readonly ShopExpense[];
 
+export type TrafficSource = {
+  name: string;
+  sharePct: number;
+  changePct: number;
+};
+
+export const SAMPLE_TRAFFIC_SOURCES = [
+  { name: 'Instagram', sharePct: 34, changePct: 12 },
+  { name: 'TikTok', sharePct: 26, changePct: 64 },
+  { name: 'Direct', sharePct: 18, changePct: 5 },
+  { name: 'Google', sharePct: 13, changePct: 9 },
+  { name: 'Pinterest', sharePct: 9, changePct: -8 },
+] satisfies readonly TrafficSource[];
+
+export const ORDER_TIME_SLOTS = [
+  'Morning',
+  'Midday',
+  'Evening',
+  'Night',
+] as const;
+
+export type OrderHeatLevel = 0 | 1 | 2 | 3 | 4;
+
+export type OrderTimesRow = {
+  day: string;
+  dayName: string;
+  levels: readonly [
+    OrderHeatLevel,
+    OrderHeatLevel,
+    OrderHeatLevel,
+    OrderHeatLevel,
+  ];
+};
+
+export const SAMPLE_ORDER_TIMES = [
+  { day: 'Mon', dayName: 'Monday', levels: [1, 2, 2, 1] },
+  { day: 'Tue', dayName: 'Tuesday', levels: [1, 1, 2, 1] },
+  { day: 'Wed', dayName: 'Wednesday', levels: [1, 2, 3, 1] },
+  { day: 'Thu', dayName: 'Thursday', levels: [1, 2, 2, 1] },
+  { day: 'Fri', dayName: 'Friday', levels: [1, 1, 2, 2] },
+  { day: 'Sat', dayName: 'Saturday', levels: [2, 3, 3, 2] },
+  { day: 'Sun', dayName: 'Sunday', levels: [2, 3, 4, 2] },
+] satisfies readonly OrderTimesRow[];
+
+export type ListingStats = {
+  name: string;
+  views: number;
+  orders: number;
+  conversionPct: number;
+  revenue: number;
+  profitAfterMaterials: number;
+};
+
+export const SAMPLE_LISTING_STATS = [
+  {
+    name: 'Custom Book Ornament',
+    views: 4210,
+    orders: 96,
+    conversionPct: 2.3,
+    revenue: 4416,
+    profitAfterMaterials: 3310,
+  },
+  {
+    name: 'Dragon & Book Stack Sticker',
+    views: 6880,
+    orders: 212,
+    conversionPct: 3.1,
+    revenue: 1018,
+    profitAfterMaterials: 874,
+  },
+  {
+    name: 'Floral Cathedral Bookmark',
+    views: 2940,
+    orders: 74,
+    conversionPct: 2.5,
+    revenue: 888,
+    profitAfterMaterials: 702,
+  },
+  {
+    name: 'Tiny Library Shelf Ornament',
+    views: 1720,
+    orders: 31,
+    conversionPct: 1.8,
+    revenue: 1054,
+    profitAfterMaterials: 790,
+  },
+  {
+    name: 'Tiny Book Earrings',
+    views: 1390,
+    orders: 22,
+    conversionPct: 1.6,
+    revenue: 352,
+    profitAfterMaterials: 268,
+  },
+] satisfies readonly ListingStats[];
+
 export const REVENUE_CHART_MAX = 3500;
 
 export const SAMPLE_MONTHLY_REVENUE = {

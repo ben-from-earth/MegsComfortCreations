@@ -12,6 +12,7 @@ import {
   type DateRange,
 } from '@/profile/shop-dashboard/sample-data';
 import ShopSidebar from '@/profile/shop-dashboard/shop-sidebar';
+import StatsPane from '@/profile/shop-dashboard/stats-pane';
 import { splitAccountName } from 'lib/auth/account-name';
 import type { AdminProfileTab } from 'lib/auth/profile-tabs';
 
@@ -85,6 +86,8 @@ function DashboardPaneBody({
       return <DashboardPane range={range} />;
     case 'finances':
       return <FinancesPane range={range} />;
+    case 'stats':
+      return <StatsPane range={range} />;
     case 'details':
       return <ProfileDetailsPane name={owner.name} email={owner.email} />;
     case 'security':
@@ -99,7 +102,6 @@ function DashboardPaneBody({
       );
     case 'messages':
     case 'orders':
-    case 'stats':
       return null;
   }
 }

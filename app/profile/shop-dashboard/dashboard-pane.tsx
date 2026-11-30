@@ -14,7 +14,7 @@ export const centDollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
 });
-const count = new Intl.NumberFormat('en-US');
+export const wholeNumbers = new Intl.NumberFormat('en-US');
 
 const MONTHS = [
   'Jan',
@@ -78,12 +78,12 @@ export function ShopKpiGrid({ range }: { range: DateRange }) {
       />
       <KpiCard
         label="Orders"
-        value={count.format(kpis.orders)}
+        value={wholeNumbers.format(kpis.orders)}
         change={kpis.change.orders}
       />
       <KpiCard
         label="Site visits"
-        value={count.format(kpis.visits)}
+        value={wholeNumbers.format(kpis.visits)}
         change={kpis.change.visits}
       />
       <KpiCard
