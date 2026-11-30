@@ -18,7 +18,7 @@ export const TEXT_BUTTON_CLASS =
   'cursor-pointer border-0 bg-transparent p-0 text-sm font-extrabold text-[#24493b] underline-offset-2 hover:underline';
 
 const INPUT_BASE_CLASS =
-  'h-12 w-full rounded-[10px] border bg-white px-3.5 text-base text-[#1f1b18] outline-none';
+  'h-12 w-full rounded-[10px] border bg-white px-3.5 text-base text-[#1f1b18] outline-none read-only:bg-[#fbf6ec] read-only:text-[#5b5047]';
 const INPUT_VALID_CLASS =
   'border-[#cfc3b1] focus-visible:border-[#24493b] focus-visible:shadow-[0_0_0_1px_#24493b]';
 const INPUT_INVALID_CLASS = 'border-[#b0533a] shadow-[0_0_0_1px_#b0533a]';
@@ -106,7 +106,7 @@ export function AuthTextField({
   type = 'text',
   className,
   ...inputProps
-}: AuthFieldProps & { type?: 'text' | 'email' }) {
+}: AuthFieldProps & { type?: 'text' | 'email' | 'tel' }) {
   const [field] = useField<string>(name);
   const error = useSubmittedError(name);
 

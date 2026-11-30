@@ -1,7 +1,25 @@
+import CustomerProfile from '@/profile/customer-profile';
 import { requireAuthenticatedPageAccess } from 'lib/auth/page-access';
-import ProfileClient from './profile-client';
+import { customerProfileTab } from 'lib/auth/profile-tabs';
 
-export default async function ProfilePage() {
-  const session = await requireAuthenticatedPageAccess();
-  return <ProfileClient user={session.user} />;
+type ProfilePageProps = {
+  searchParams: Promise<{ tab?: string | string[] }>;
+};
+
+export default async function ProfilePage({ searchParams }: ProfilePageProps) {
+  const [session, { tab }] = await Promise.all([
+    requireAuthenticatedPageAccess(),
+    searchParams,
+  ]);
+
+  return (
+    <CustomerProfile
+      tab={customerProfileTab(typeof tab === 'string' ? tab : undefined)}
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        orderUpdates: session.user.orderUpdates,
+      }}
+    />
+  );
 }

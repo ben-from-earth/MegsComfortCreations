@@ -37,14 +37,23 @@ function allowedTab<T extends string>(
   return fallback;
 }
 
+export function customerProfileTab(
+  raw: string | null | undefined,
+): CustomerProfileTab {
+  return allowedTab(customerProfileTabs, raw, customerDefaultTab);
+}
+
+export function adminProfileTab(
+  raw: string | null | undefined,
+): AdminProfileTab {
+  return allowedTab(adminProfileTabs, raw, adminDefaultTab);
+}
+
 export function profileTab(
   role: string | null | undefined,
   raw: string | null | undefined,
 ): ProfileTab {
-  if (role === 'admin') {
-    return allowedTab(adminProfileTabs, raw, adminDefaultTab);
-  }
-  return allowedTab(customerProfileTabs, raw, customerDefaultTab);
+  return role === 'admin' ? adminProfileTab(raw) : customerProfileTab(raw);
 }
 
 export function profileTabHref(
