@@ -9,14 +9,18 @@ import {
 } from 'react';
 import { trpc } from 'lib/trpc/client';
 import { cleanedGenreName, genreNameError } from 'lib/helpers/genre-name';
+import {
+  OUTLINED_BUTTON_CLASS,
+  PRIMARY_BUTTON_CLASS,
+} from '@/components/shared/auth-fields';
 import { PROFILE_CARD_CLASS } from '@/profile/pane-status';
 
 type AddMessage = { kind: 'error' | 'success'; text: string };
 
-const outlinedButtonClassName =
-  'h-[34px] cursor-pointer rounded-[10px] border bg-transparent px-3 text-[13px] font-extrabold disabled:cursor-not-allowed disabled:opacity-60';
-const neutralButtonClassName = `${outlinedButtonClassName} border-[#d8ccb9] text-[#1f1b18]`;
-const deleteButtonClassName = `${outlinedButtonClassName} border-[#ead0c6] text-[#9a3b26]`;
+const rowDeleteButtonClassName =
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#ead0c6] bg-white px-5 text-base font-extrabold text-[#9a3b26] no-underline hover:bg-[#fbefea] disabled:cursor-not-allowed disabled:opacity-60';
+const confirmDeleteButtonClassName =
+  'inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#9a3b26] px-5 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60';
 const errorInputClassName =
   'border border-[#b0533a] shadow-[0_0_0_1px_#b0533a]';
 const inputClassName =
@@ -76,7 +80,7 @@ function GenreViewRow({
           type="button"
           disabled={disabled}
           onClick={onEdit}
-          className={neutralButtonClassName}
+          className={OUTLINED_BUTTON_CLASS}
         >
           Edit
         </button>
@@ -84,7 +88,7 @@ function GenreViewRow({
           type="button"
           disabled={disabled}
           onClick={onDelete}
-          className={deleteButtonClassName}
+          className={rowDeleteButtonClassName}
         >
           Delete
         </button>
@@ -167,14 +171,14 @@ function GenreEditRow({
               setDraftError(null);
               onDraftChange();
             }}
-            className={`${inputClassName} h-[42px] flex-[1_1_220px] ${
+            className={`${inputClassName} h-11 flex-[1_1_220px] ${
               shownError ? errorInputClassName : 'border border-[#cfc3b1]'
             }`}
           />
           <button
             type="submit"
             disabled={isPending}
-            className="h-[42px] cursor-pointer rounded-[10px] border-0 bg-[#24493b] px-4 text-[13px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className={PRIMARY_BUTTON_CLASS}
           >
             Save
           </button>
@@ -182,7 +186,7 @@ function GenreEditRow({
             type="button"
             disabled={isPending}
             onClick={onCancel}
-            className="h-[42px] cursor-pointer rounded-[10px] border border-[#d8ccb9] bg-transparent px-3 text-[13px] font-extrabold text-[#1f1b18] disabled:cursor-not-allowed disabled:opacity-60"
+            className={OUTLINED_BUTTON_CLASS}
           >
             Cancel
           </button>
@@ -240,7 +244,7 @@ function GenreDeleteRow({
           type="button"
           disabled={isPending}
           onClick={onDelete}
-          className="h-[34px] cursor-pointer rounded-[10px] border-0 bg-[#c4452a] px-3 text-[13px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className={confirmDeleteButtonClassName}
         >
           Delete
         </button>
@@ -248,7 +252,7 @@ function GenreDeleteRow({
           type="button"
           disabled={isPending}
           onClick={onKeep}
-          className={neutralButtonClassName}
+          className={OUTLINED_BUTTON_CLASS}
         >
           Keep it
         </button>
@@ -364,14 +368,14 @@ export default function GenresPane() {
             }}
             placeholder="e.g. Cozy Mystery"
             aria-describedby={messageId}
-            className={`${inputClassName} h-12 flex-[1_1_260px] ${
+            className={`${inputClassName} h-11 flex-[1_1_260px] ${
               isError ? errorInputClassName : 'border border-[#cfc3b1]'
             }`}
           />
           <button
             type="submit"
             disabled={createGenre.isPending}
-            className="h-12 cursor-pointer rounded-[10px] border-0 bg-[#24493b] px-4 text-[15px] font-extrabold text-white shadow-[0_4px_0_#17302a] disabled:cursor-not-allowed disabled:opacity-60"
+            className={PRIMARY_BUTTON_CLASS}
           >
             Add genre
           </button>
@@ -398,16 +402,14 @@ export default function GenresPane() {
           >
             {heading}
           </h2>
-          <p
-            role="status"
-            className={`m-0 text-[12px] ${
-              listNote
-                ? 'font-extrabold text-[#24493b]'
-                : 'font-semibold text-[#5b5047]'
-            }`}
-          >
-            {listNote ?? 'A to Z'}
-          </p>
+          {listNote ? (
+            <p
+              role="status"
+              className="m-0 text-[12px] font-extrabold text-[#24493b]"
+            >
+              {listNote}
+            </p>
+          ) : null}
         </div>
         <ul className="m-0 list-none p-0">
           {listQuery.isLoading ? (

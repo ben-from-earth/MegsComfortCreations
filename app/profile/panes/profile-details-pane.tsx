@@ -20,7 +20,6 @@ type ProfileDetailsValues = {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
 };
 
 const profileDetailsSchema = Yup.object({
@@ -41,7 +40,7 @@ export default function ProfileDetailsPane({
 
   return (
     <Formik<ProfileDetailsValues>
-      initialValues={{ firstName, lastName, email, phone: '' }}
+      initialValues={{ firstName, lastName, email }}
       validationSchema={profileDetailsSchema}
       onSubmit={async (values) => {
         setStatus(null);
@@ -74,25 +73,12 @@ export default function ProfileDetailsPane({
               />
             </div>
           </div>
-          <AuthTextField
-            name="email"
-            label="Email"
-            type="email"
-            readOnly
-            hint="Changing your email sends a confirmation link to the new address."
-          />
-          <AuthTextField
-            name="phone"
-            label="Phone"
-            type="tel"
-            autoComplete="tel"
-            hint="Optional. Only used if there's a problem with a delivery."
-          />
+          <AuthTextField name="email" label="Email" type="email" readOnly />
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`${PRIMARY_BUTTON_CLASS} w-auto`}
+              className={PRIMARY_BUTTON_CLASS}
             >
               Save changes
             </button>

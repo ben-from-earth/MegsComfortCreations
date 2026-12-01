@@ -1,7 +1,4 @@
-import {
-  OUTLINED_BUTTON_CLASS,
-  PRIMARY_BUTTON_CLASS,
-} from '@/components/shared/auth-fields';
+import { PRIMARY_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import { PROFILE_CARD_CLASS } from '@/profile/pane-status';
 import {
   KPI_GRID_CLASS,
@@ -11,7 +8,6 @@ import {
 import {
   SAMPLE_EXPENSES,
   SAMPLE_FINANCES,
-  TAX_SET_ASIDE_RATE,
   type DateRange,
   type ExpenseCategory,
 } from '@/profile/shop-dashboard/sample-data';
@@ -119,24 +115,18 @@ function ExpensesCard() {
   );
 }
 
-function TaxCard({ setAside }: { setAside: number }) {
+function DownloadCsvCard() {
   return (
     <section className="flex flex-[1_1_260px] flex-col gap-3 rounded-[14px] bg-[#fbf6ec] p-6 shadow-[inset_0_0_0_1px_#e6dccb]">
       <h2 className="m-0 font-(family-name:--font-dm-serif-display) text-[22px] font-normal">
-        Tax time, made easier
+        Download CSV
       </h2>
-      <p className="m-0 text-[15px] leading-normal font-semibold text-[#3a2f28]">
-        Set aside about <strong>{wholeDollars.format(setAside)}</strong> from
-        this period, based on {TAX_SET_ASIDE_RATE * 100}% of net profit. Change
-        the rate in settings.
-      </p>
       <p className="m-0 text-sm leading-normal font-semibold text-[#5b5047]">
-        Exports a spreadsheet of every sale, fee and expense for your
-        accountant.
+        A spreadsheet of every sale, fee, and expense in this period.
       </p>
       <div className="mt-auto w-fit">
-        <button type="button" className={OUTLINED_BUTTON_CLASS}>
-          Download year as CSV
+        <button type="button" className={PRIMARY_BUTTON_CLASS}>
+          Download CSV
         </button>
       </div>
     </section>
@@ -180,7 +170,7 @@ export default function FinancesPane({ range }: { range: DateRange }) {
       </div>
       <div className="flex flex-wrap gap-3.5">
         <ExpensesCard />
-        <TaxCard setAside={net * TAX_SET_ASIDE_RATE} />
+        <DownloadCsvCard />
       </div>
     </>
   );

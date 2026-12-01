@@ -45,7 +45,7 @@ const PANES = [
   {
     tab: 'details',
     label: 'Profile details',
-    intro: 'Your name and how to reach you.',
+    intro: 'Your name and email.',
     icon: (
       <svg {...ICON_PROPS}>
         <circle cx="12" cy="8" r="4" />
@@ -78,7 +78,7 @@ const PANES = [
   {
     tab: 'security',
     label: 'Password & security',
-    intro: 'Change your password or sign out of other devices.',
+    intro: 'Change your password.',
     icon: (
       <svg {...ICON_PROPS}>
         <rect x="5" y="11" width="14" height="9" rx="2" />
@@ -175,7 +175,9 @@ export default function CustomerProfile({
                 </Link>
               );
             })}
-            <SignOutButton className={`${OUTLINED_BUTTON_CLASS} mt-4`} />
+            <SignOutButton
+              className={`${OUTLINED_BUTTON_CLASS} mt-4 w-full`}
+            />
           </nav>
 
           <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">

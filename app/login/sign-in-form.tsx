@@ -152,7 +152,7 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className={PRIMARY_BUTTON_CLASS}
+            className={`${PRIMARY_BUTTON_CLASS} w-full`}
           >
             Sign in
           </button>
@@ -161,7 +161,7 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
             New here?
             <span aria-hidden="true" className="h-px flex-1 bg-[#e3d8c6]" />
           </div>
-          <Link href="/create-account" className={OUTLINED_BUTTON_CLASS}>
+          <Link href="/create-account" className={`${OUTLINED_BUTTON_CLASS} w-full`}>
             Create an account
           </Link>
           <p className="m-0 text-[13px] leading-normal font-semibold text-[#6b645d]">
@@ -226,7 +226,7 @@ function ForgotPane({
           <button
             type="submit"
             disabled={isSubmitting}
-            className={PRIMARY_BUTTON_CLASS}
+            className={`${PRIMARY_BUTTON_CLASS} w-full`}
           >
             Send reset link
           </button>

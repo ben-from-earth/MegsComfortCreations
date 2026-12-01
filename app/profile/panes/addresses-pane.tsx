@@ -1,4 +1,7 @@
-import { TEXT_BUTTON_CLASS } from '@/components/shared/auth-fields';
+import {
+  PRIMARY_BUTTON_CLASS,
+  TEXT_BUTTON_CLASS,
+} from '@/components/shared/auth-fields';
 import { PANE_CARD_CLASS } from '@/profile/pane-status';
 
 export default function AddressesPane() {
@@ -29,7 +32,7 @@ export default function AddressesPane() {
       </div>
       <button
         type="button"
-        className="flex h-14 cursor-pointer items-center justify-center rounded-[14px] border-2 border-dashed border-[#cfc3b1] bg-transparent text-[15px] font-black text-[#24493b] hover:bg-[#fbf6ec]"
+        className={PRIMARY_BUTTON_CLASS}
       >
         + Add an address
       </button>

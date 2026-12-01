@@ -5,7 +5,6 @@ import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import {
   AuthPasswordField,
-  OUTLINED_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
 } from '@/components/shared/auth-fields';
 import PaneStatusMessage, {
@@ -30,14 +29,9 @@ export default function PasswordSecurityPane() {
   const [passwordStatus, setPasswordStatus] = useState<PaneStatus | null>(
     null,
   );
-  const [sessionsStatus, setSessionsStatus] = useState<PaneStatus | null>(
-    null,
-  );
-  const [isRevoking, setIsRevoking] = useState(false);
 
   return (
-    <div className="flex flex-col gap-6">
-      <Formik<ChangePasswordValues>
+    <Formik<ChangePasswordValues>
         initialValues={{ currentPassword: '', newPassword: '' }}
         validationSchema={changePasswordSchema}
         onSubmit={async (values, { resetForm }) => {
@@ -78,7 +72,7 @@ export default function PasswordSecurityPane() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`${PRIMARY_BUTTON_CLASS} w-auto`}
+                className={PRIMARY_BUTTON_CLASS}
               >
                 Update password
               </button>
@@ -87,41 +81,5 @@ export default function PasswordSecurityPane() {
           </Form>
         )}
       </Formik>
-
-      <div className={PANE_CARD_CLASS}>
-        <div className="flex flex-col gap-1">
-          <h3 className="m-0 text-lg font-black">
-            Signed in on other devices?
-          </h3>
-          <p className="m-0 text-sm font-semibold text-[#6b645d]">
-            Sign out everywhere except this browser.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            disabled={isRevoking}
-            className={`${OUTLINED_BUTTON_CLASS} w-auto`}
-            onClick={async () => {
-              setIsRevoking(true);
-              setSessionsStatus(null);
-              const { error } = await authClient.revokeOtherSessions();
-              setIsRevoking(false);
-              setSessionsStatus(
-                error
-                  ? { tone: 'error', message: SAVE_FAILED_MESSAGE }
-                  : {
-                      tone: 'success',
-                      message: 'Signed out of other devices.',
-                    },
-              );
-            }}
-          >
-            Sign out other devices
-          </button>
-          <PaneStatusMessage status={sessionsStatus} />
-        </div>
-      </div>
-    </div>
   );
 }

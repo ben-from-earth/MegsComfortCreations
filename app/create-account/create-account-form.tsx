@@ -163,7 +163,7 @@ export default function CreateAccountForm() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={PRIMARY_BUTTON_CLASS}
+                className={`${PRIMARY_BUTTON_CLASS} w-full`}
               >
                 Create account
               </button>

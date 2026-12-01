@@ -136,7 +136,7 @@ export default function HeroPaintRotator() {
           </p>
           <Link
             href={homeHeroCopy.button.href}
-            className="mt-7.5 inline-flex h-14 items-center gap-3 rounded-md bg-[#24493b] px-7.5 text-sm font-extrabold tracking-[2.2px] text-[#f5eee2] uppercase shadow-[0_4px_0_#17302a]"
+            className="mt-7.5 inline-flex h-14 items-center gap-3 rounded-[10px] bg-[#2a4637] px-7 text-base font-extrabold text-white"
           >
             {homeHeroCopy.button.label}
             <svg

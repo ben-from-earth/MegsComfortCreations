@@ -191,8 +191,9 @@ export default function ShopSidebar({
   return (
     <nav
       aria-label="Shop manager"
-      className="flex flex-[1_1_240px] flex-col gap-[18px] bg-[#24493b] px-3.5 pt-6 pb-7 text-[#f5eee2] md:max-w-[260px]"
+      className="flex w-full flex-col bg-[#24493b] px-3.5 pt-6 pb-4 text-[#f5eee2] md:sticky md:top-0 md:h-dvh md:w-[260px] md:max-w-[260px] md:shrink-0 md:self-start"
     >
+      <div className="flex min-h-0 flex-1 flex-col gap-[18px] md:overflow-y-auto">
       <div className="flex items-center gap-3 px-2">
         <span
           aria-hidden="true"
@@ -234,8 +235,9 @@ export default function ShopSidebar({
           })}
         </div>
       ))}
+      </div>
 
-      <SignOutButton className="mt-auto flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(245,238,226,.3)] bg-transparent text-sm font-black text-[#f5eee2] hover:bg-[rgba(245,238,226,.08)]" />
+      <SignOutButton className="mt-4 flex h-11 w-full shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#f5eee2] px-5 text-base font-extrabold text-[#2a4637] hover:bg-white" />
     </nav>
   );
 }

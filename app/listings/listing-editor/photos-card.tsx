@@ -244,7 +244,7 @@ export default function PhotosCard({ listingKey }: { listingKey: string }) {
                   <button
                     type="button"
                     onClick={() => setAltTextIndex(null)}
-                    className="h-8 cursor-pointer self-end rounded-lg border-0 bg-[#3d3935] px-3 text-[13px] font-extrabold text-white"
+                    className="inline-flex h-11 cursor-pointer items-center justify-center self-end rounded-[10px] border-0 bg-[#2a4637] px-5 text-base font-extrabold text-white"
                   >
                     Done
                   </button>

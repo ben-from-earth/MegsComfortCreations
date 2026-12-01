@@ -444,7 +444,7 @@ export default function ListingBuyBox({
             disabled={listing.soldOut}
             aria-disabled={personalizationBlocked || undefined}
             onClick={handleAddToCart}
-            className="inline-flex h-14 flex-[1_1_220px] cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border-0 bg-[#24493b] text-[15px] font-black tracking-[1.6px] text-[#f5eee2] uppercase shadow-[0_4px_0_#17302a] disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+            className="inline-flex h-14 flex-[1_1_220px] cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#2a4637] px-5 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
           >
             {listing.soldOut ? 'Sold out' : 'Add to cart'}
           </button>

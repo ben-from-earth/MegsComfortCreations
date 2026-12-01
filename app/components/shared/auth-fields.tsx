@@ -9,10 +9,10 @@ export const AUTH_TITLE_CLASS =
 export const AUTH_INTRO_CLASS = 'm-0 text-base leading-normal text-[#5b5047]';
 
 export const PRIMARY_BUTTON_CLASS =
-  'flex h-12 w-full cursor-pointer items-center justify-center rounded-[11px] border-0 bg-[#24493b] px-5 text-base font-black text-[#f5eee2] no-underline shadow-[0_4px_0_#17302a] hover:bg-[#17302a] disabled:cursor-default disabled:opacity-70';
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#2a4637] px-5 text-base font-extrabold text-white no-underline disabled:cursor-not-allowed disabled:bg-[#e3ddd5] disabled:text-[#5f5851]';
 
 export const OUTLINED_BUTTON_CLASS =
-  'flex h-12 w-full cursor-pointer items-center justify-center rounded-[11px] border-2 border-[#24493b] bg-transparent px-5 text-base font-black text-[#24493b] no-underline hover:bg-[#24493b]/5';
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#ddd5cb] bg-white px-5 text-base font-extrabold text-[#2b2826] no-underline hover:bg-[#f7f4f0] disabled:cursor-not-allowed disabled:opacity-60';
 
 export const TEXT_BUTTON_CLASS =
   'cursor-pointer border-0 bg-transparent p-0 text-sm font-extrabold text-[#24493b] underline-offset-2 hover:underline';

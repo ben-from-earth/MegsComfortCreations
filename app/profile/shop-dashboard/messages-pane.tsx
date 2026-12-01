@@ -246,7 +246,7 @@ export default function MessagesPane() {
             <button
               type="button"
               onClick={() => setReply(active.draft)}
-              className={`${CHIP_CLASS} bg-[#24493b] text-[#f5eee2] hover:bg-[#17302a]`}
+              className={PRIMARY_BUTTON_CLASS}
             >
               ✦ Draft a reply
             </button>

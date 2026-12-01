@@ -159,7 +159,7 @@ export default function ListingEditor({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-[#3d3935] px-[18px] text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3d3935] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#2a4637] px-5 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#e3ddd5] disabled:text-[#5f5851]"
               >
                 {saveLabel}
               </button>

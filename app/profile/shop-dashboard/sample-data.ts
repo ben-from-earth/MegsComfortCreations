@@ -86,8 +86,6 @@ export const SAMPLE_FINANCES = {
   'this-year': { sales: 21350, fees: 835, shipping: 1820, materials: 3210 },
 } satisfies Record<DateRange, ShopFinances>;
 
-export const TAX_SET_ASIDE_RATE = 0.25;
-
 export type ExpenseCategory = 'Materials' | 'Packaging' | 'Supplies';
 
 type ShopExpense = {
