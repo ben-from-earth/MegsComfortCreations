@@ -11,7 +11,7 @@ export default function AddressesPane() {
               Default shipping
             </p>
             <p className="m-0 text-base font-extrabold">[Your name]</p>
-            <p className="m-0 text-[15px] leading-[1.5] font-semibold text-[#5b5047]">
+            <p className="m-0 text-[15px] leading-normal font-semibold text-[#5b5047]">
               [Street address]
               <br />
               [City, State ZIP]

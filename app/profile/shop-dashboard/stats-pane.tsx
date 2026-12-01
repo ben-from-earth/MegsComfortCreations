@@ -1,9 +1,9 @@
+import { PROFILE_CARD_CLASS } from '@/profile/pane-status';
 import {
-  DASHBOARD_CARD_CLASS,
   ShopKpiGrid,
   wholeDollars,
   wholeNumbers,
-} from '@/profile/shop-dashboard/dashboard-pane';
+} from '@/profile/shop-dashboard/shop-metrics';
 import {
   ORDER_TIME_SLOTS,
   SAMPLE_LISTING_STATS,
@@ -30,7 +30,7 @@ function TrafficSources() {
   );
   return (
     <section
-      className={`${DASHBOARD_CARD_CLASS} flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6`}
+      className={`${PROFILE_CARD_CLASS} flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6`}
     >
       <h2 className={CARD_TITLE_CLASS}>Where visitors come from</h2>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -84,7 +84,7 @@ const BUSIEST = busiestSlot();
 function OrderTimes() {
   return (
     <section
-      className={`${DASHBOARD_CARD_CLASS} flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6`}
+      className={`${PROFILE_CARD_CLASS} flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6`}
     >
       <h2 className={CARD_TITLE_CLASS}>When people order</h2>
       <div
@@ -104,7 +104,7 @@ function OrderTimes() {
             {row.levels.map((level, i) => (
               <span
                 key={ORDER_TIME_SLOTS[i]}
-                className={`h-[26px] rounded-[6px] ${HEAT_LEVEL_CLASS[level]}`}
+                className={`h-[26px] rounded-md ${HEAT_LEVEL_CLASS[level]}`}
               />
             ))}
           </div>
@@ -124,7 +124,7 @@ const TD_CLASS = 'border-b border-[#efe6d6] py-3 pr-3';
 
 function ListingsTable() {
   return (
-    <section className={`${DASHBOARD_CARD_CLASS} flex flex-col gap-4 p-6`}>
+    <section className={`${PROFILE_CARD_CLASS} flex flex-col gap-4 p-6`}>
       <h2 className={CARD_TITLE_CLASS}>Listings</h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-sm font-semibold text-[#3a2f28]">

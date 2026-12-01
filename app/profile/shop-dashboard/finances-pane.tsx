@@ -2,12 +2,12 @@ import {
   OUTLINED_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
 } from '@/components/shared/auth-fields';
+import { PROFILE_CARD_CLASS } from '@/profile/pane-status';
 import {
-  DASHBOARD_CARD_CLASS,
   KPI_GRID_CLASS,
   centDollars,
   wholeDollars,
-} from '@/profile/shop-dashboard/dashboard-pane';
+} from '@/profile/shop-dashboard/shop-metrics';
 import {
   SAMPLE_EXPENSES,
   SAMPLE_FINANCES,
@@ -38,7 +38,7 @@ function MoneyCard({
       className={
         highlight
           ? 'flex flex-col gap-1.5 rounded-[14px] bg-[#24493b] p-[18px] text-[#f5eee2]'
-          : `${DASHBOARD_CARD_CLASS} flex flex-col gap-1.5 p-[18px]`
+          : `${PROFILE_CARD_CLASS} flex flex-col gap-1.5 p-[18px]`
       }
     >
       <span
@@ -61,7 +61,7 @@ function MoneyCard({
 function ExpensesCard() {
   return (
     <section
-      className={`${DASHBOARD_CARD_CLASS} flex min-w-0 flex-[2_1_420px] flex-col gap-4 p-6`}
+      className={`${PROFILE_CARD_CLASS} flex min-w-0 flex-[2_1_420px] flex-col gap-4 p-6`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="m-0 font-(family-name:--font-dm-serif-display) text-[22px] font-normal">
@@ -125,12 +125,12 @@ function TaxCard({ setAside }: { setAside: number }) {
       <h2 className="m-0 font-(family-name:--font-dm-serif-display) text-[22px] font-normal">
         Tax time, made easier
       </h2>
-      <p className="m-0 text-[15px] leading-[1.5] font-semibold text-[#3a2f28]">
+      <p className="m-0 text-[15px] leading-normal font-semibold text-[#3a2f28]">
         Set aside about <strong>{wholeDollars.format(setAside)}</strong> from
         this period, based on {TAX_SET_ASIDE_RATE * 100}% of net profit. Change
         the rate in settings.
       </p>
-      <p className="m-0 text-sm leading-[1.5] font-semibold text-[#5b5047]">
+      <p className="m-0 text-sm leading-normal font-semibold text-[#5b5047]">
         Exports a spreadsheet of every sale, fee and expense for your
         accountant.
       </p>

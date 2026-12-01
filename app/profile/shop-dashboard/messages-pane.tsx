@@ -94,7 +94,7 @@ function Transcript({ thread }: { thread: MessageThread }) {
             className={`flex max-w-[80%] flex-col gap-1 ${mine ? 'items-end self-end' : 'items-start self-start'}`}
           >
             <p
-              className={`m-0 rounded-[14px] px-4 py-3 text-sm leading-[1.5] font-semibold ${
+              className={`m-0 rounded-[14px] px-4 py-3 text-sm leading-normal font-semibold ${
                 mine
                   ? 'rounded-br-[4px] bg-[#24493b] text-[#f5eee2]'
                   : 'rounded-bl-[4px] bg-white text-[#1f1b18] shadow-[inset_0_0_0_1px_#e6dccb]'

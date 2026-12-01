@@ -1,5 +1,6 @@
 import { TEXT_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import OrderStatusPill, { type OrderStatus } from '@/profile/order-status-pill';
+import { PROFILE_CARD_CLASS } from '@/profile/pane-status';
 import type { ProfileOrder } from '@/profile/sample-orders';
 
 const PROGRESS_STEPS = [
@@ -46,7 +47,7 @@ function OrderProgress({ status }: { status: OrderStatus }) {
 
 export default function OrderCard({ order }: { order: ProfileOrder }) {
   return (
-    <article className="flex flex-col gap-4 rounded-[14px] bg-[#fffdf8] p-5 shadow-[inset_0_0_0_1px_#e6dccb]">
+    <article className={`${PROFILE_CARD_CLASS} flex flex-col gap-4 p-5`}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h3 className="m-0 text-base font-black">Order {order.orderNumber}</h3>
         <span className="text-sm font-semibold text-[#6b645d]">

@@ -93,7 +93,7 @@ export default function CreateAccountForm() {
             {signUpError === 'existing-email' ? (
               <div
                 role="alert"
-                className="rounded-xl bg-[#fbefea] px-4 py-3 text-sm leading-[1.5] font-bold text-[#9a3b26]"
+                className="rounded-xl bg-[#fbefea] px-4 py-3 text-sm leading-normal font-bold text-[#9a3b26]"
               >
                 There&apos;s already an account for this email.{' '}
                 <Link href="/login" className="font-black text-[#9a3b26]">
@@ -105,7 +105,7 @@ export default function CreateAccountForm() {
             {signUpError === 'failed' ? (
               <div
                 role="alert"
-                className="rounded-xl bg-[#fbefea] px-4 py-3 text-sm leading-[1.5] font-bold text-[#9a3b26]"
+                className="rounded-xl bg-[#fbefea] px-4 py-3 text-sm leading-normal font-bold text-[#9a3b26]"
               >
                 Couldn&apos;t create the account. Try again.
               </div>
@@ -154,8 +154,8 @@ export default function CreateAccountForm() {
               <span className="flex flex-col gap-0.5">
                 <strong className="font-black">Get order updates</strong>
                 <span className="text-[13px] leading-[1.45] font-semibold text-[#6b645d]">
-                  An email when your order is confirmed, ships and is
-                  delivered. You can change this anytime.
+                  An email when your order is confirmed, ships and is delivered.
+                  You can change this anytime.
                 </span>
               </span>
             </AuthCheckbox>

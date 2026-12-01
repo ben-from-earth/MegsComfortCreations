@@ -38,7 +38,7 @@ export default function CreateAccountDone({
             Your account is ready and you&apos;re signed in.
           </p>
         </div>
-        <ul className="m-0 flex flex-col gap-2 pl-5 text-[15px] leading-[1.5] text-[#3a2f28]">
+        <ul className="m-0 flex flex-col gap-2 pl-5 text-[15px] leading-normal text-[#3a2f28]">
           <li>
             Your orders and their progress live under{' '}
             <strong>Your orders</strong>.
@@ -51,7 +51,10 @@ export default function CreateAccountDone({
           </li>
         </ul>
         <div className="flex flex-wrap gap-3">
-          <Link href="/shop" className={`${PRIMARY_BUTTON_CLASS} flex-[1_1_180px]`}>
+          <Link
+            href="/shop"
+            className={`${PRIMARY_BUTTON_CLASS} flex-[1_1_180px]`}
+          >
             Browse the shop
           </Link>
           <Link

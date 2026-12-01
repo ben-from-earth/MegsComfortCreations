@@ -16,6 +16,7 @@ import {
   LISTING_LIST_STATUSES,
   type ListingListStatus,
 } from 'lib/constants/listings';
+import { pathnameWithSearchUpdates } from 'lib/helpers/pathname-with-search';
 import { trpc } from 'lib/trpc/client';
 
 function isDivision(value: string | null): value is ShopDivisionSlug {
@@ -24,23 +25,6 @@ function isDivision(value: string | null): value is ShopDivisionSlug {
 
 function isStatus(value: string | null): value is ListingListStatus {
   return LISTING_LIST_STATUSES.some((status) => status === value);
-}
-
-function listingsHref(
-  pathname: string,
-  searchParams: URLSearchParams,
-  updates: Record<string, string | null>,
-) {
-  const params = new URLSearchParams(searchParams.toString());
-  for (const [key, value] of Object.entries(updates)) {
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-  }
-  const next = params.toString();
-  return next ? `${pathname}?${next}` : pathname;
 }
 
 export default function ListingsManager() {
@@ -63,13 +47,13 @@ export default function ListingsManager() {
       return;
     }
     const timeout = window.setTimeout(() => {
-      router.replace(listingsHref(pathname, searchParams, { q: searchText || null }));
+      router.replace(pathnameWithSearchUpdates(pathname, searchParams, { q: searchText || null }));
     }, 250);
     return () => window.clearTimeout(timeout);
   }, [searchText, queryFromUrl, pathname, router, searchParams]);
 
   const replaceFilter = (key: 'division' | 'status', value: string | null) => {
-    router.replace(listingsHref(pathname, searchParams, { [key]: value }));
+    router.replace(pathnameWithSearchUpdates(pathname, searchParams, { [key]: value }));
   };
 
   const listQuery = trpc.listings.list.useQuery({

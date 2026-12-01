@@ -2,10 +2,76 @@ import { TRPCError } from '@trpc/server';
 import { router, adminProcedure } from 'lib/trpc/trpc';
 import { z } from 'zod';
 import type { SuccessfulGenreLinkUnlinkResponse } from 'lib/interfaces/global-interfaces';
-import { NO_GENRE_FILTER } from 'lib/constants/genre-filter';
 import { db as defaultDb } from '@/db/client';
 import { genres, genresBooks } from '@/db/schema';
 import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { cleanedGenreName, genreNameError } from 'lib/helpers/genre-name';
+
+type AppDb = typeof defaultDb;
+
+function genreConflict(name: string) {
+  return new TRPCError({
+    code: 'CONFLICT',
+    message: `"${name}" is already on the list.`,
+  });
+}
+
+function rejectGenreName(cleaned: string) {
+  const message = genreNameError(cleaned);
+  if (message !== null) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message });
+  }
+}
+
+function isUniqueViolation(error: unknown) {
+  let current: unknown = error;
+  for (
+    let depth = 0;
+    depth < 5 && current !== null && current !== undefined;
+    depth += 1
+  ) {
+    if (
+      typeof current === 'object' &&
+      'code' in current &&
+      current.code === '23505'
+    ) {
+      return true;
+    }
+    current = current instanceof Error ? current.cause : undefined;
+  }
+  return false;
+}
+
+async function genreNameInUse(db: AppDb, cleaned: string, exceptId?: string) {
+  const [existing] = await db
+    .select({ genre: genres.genre })
+    .from(genres)
+    .where(
+      exceptId === undefined
+        ? sql`lower(${genres.genre}) = lower(${cleaned})`
+        : and(
+            sql`lower(${genres.genre}) = lower(${cleaned})`,
+            ne(genres.id, exceptId),
+          ),
+    );
+  return existing?.genre;
+}
+
+async function rethrowUnlessGenreConflict(
+  db: AppDb,
+  cleaned: string,
+  error: unknown,
+  exceptId?: string,
+): Promise<never> {
+  if (error instanceof TRPCError) {
+    throw error;
+  }
+  if (!isUniqueViolation(error)) {
+    throw error;
+  }
+  const takenName = await genreNameInUse(db, cleaned, exceptId);
+  throw genreConflict(takenName ?? cleaned);
+}
 
 export const genresRouter = router({
   getAll: adminProcedure.query(async ({ ctx }) => {
@@ -36,34 +102,11 @@ export const genresRouter = router({
     .input(z.object({ genre: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const db = ctx.db ?? defaultDb;
-      const cleaned = input.genre.trim().replace(/\s+/g, ' ');
-      if (cleaned.length < 1) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'A genre needs a name.',
-        });
-      }
-      if (cleaned.length > 60) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'A genre name can be at most 60 characters.',
-        });
-      }
-      if (cleaned.toLowerCase() === NO_GENRE_FILTER) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'That name is reserved. Pick another.',
-        });
-      }
-      const [existing] = await db
-        .select({ genre: genres.genre })
-        .from(genres)
-        .where(sql`lower(${genres.genre}) = lower(${cleaned})`);
-      if (existing) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: `"${existing.genre}" is already on the list.`,
-        });
+      const cleaned = cleanedGenreName(input.genre);
+      rejectGenreName(cleaned);
+      const takenName = await genreNameInUse(db, cleaned);
+      if (takenName !== undefined) {
+        throw genreConflict(takenName);
       }
       try {
         const [created] = await db
@@ -78,37 +121,7 @@ export const genresRouter = router({
         }
         return created;
       } catch (error) {
-        if (error instanceof TRPCError) {
-          throw error;
-        }
-        let current: unknown = error;
-        let uniqueViolation = false;
-        for (
-          let depth = 0;
-          depth < 5 && current !== null && current !== undefined;
-          depth += 1
-        ) {
-          if (
-            typeof current === 'object' &&
-            'code' in current &&
-            current.code === '23505'
-          ) {
-            uniqueViolation = true;
-            break;
-          }
-          current = current instanceof Error ? current.cause : undefined;
-        }
-        if (!uniqueViolation) {
-          throw error;
-        }
-        const [winner] = await db
-          .select({ genre: genres.genre })
-          .from(genres)
-          .where(sql`lower(${genres.genre}) = lower(${cleaned})`);
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: `"${winner?.genre ?? cleaned}" is already on the list.`,
-        });
+        return await rethrowUnlessGenreConflict(db, cleaned, error);
       }
     }),
 
@@ -126,42 +139,14 @@ export const genresRouter = router({
           message: 'That genre is not on the list.',
         });
       }
-      const cleaned = input.genre.trim().replace(/\s+/g, ' ');
+      const cleaned = cleanedGenreName(input.genre);
       if (cleaned === currentGenre.genre) {
         return currentGenre;
       }
-      if (cleaned.length < 1) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'A genre needs a name.',
-        });
-      }
-      if (cleaned.length > 60) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'A genre name can be at most 60 characters.',
-        });
-      }
-      if (cleaned.toLowerCase() === NO_GENRE_FILTER) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'That name is reserved. Pick another.',
-        });
-      }
-      const [existing] = await db
-        .select({ genre: genres.genre })
-        .from(genres)
-        .where(
-          and(
-            sql`lower(${genres.genre}) = lower(${cleaned})`,
-            ne(genres.id, input.id),
-          ),
-        );
-      if (existing) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: `"${existing.genre}" is already on the list.`,
-        });
+      rejectGenreName(cleaned);
+      const takenName = await genreNameInUse(db, cleaned, input.id);
+      if (takenName !== undefined) {
+        throw genreConflict(takenName);
       }
       try {
         const [renamed] = await db
@@ -177,42 +162,7 @@ export const genresRouter = router({
         }
         return renamed;
       } catch (error) {
-        if (error instanceof TRPCError) {
-          throw error;
-        }
-        let current: unknown = error;
-        let uniqueViolation = false;
-        for (
-          let depth = 0;
-          depth < 5 && current !== null && current !== undefined;
-          depth += 1
-        ) {
-          if (
-            typeof current === 'object' &&
-            'code' in current &&
-            current.code === '23505'
-          ) {
-            uniqueViolation = true;
-            break;
-          }
-          current = current instanceof Error ? current.cause : undefined;
-        }
-        if (!uniqueViolation) {
-          throw error;
-        }
-        const [winner] = await db
-          .select({ genre: genres.genre })
-          .from(genres)
-          .where(
-            and(
-              sql`lower(${genres.genre}) = lower(${cleaned})`,
-              ne(genres.id, input.id),
-            ),
-          );
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: `"${winner?.genre ?? cleaned}" is already on the list.`,
-        });
+        return await rethrowUnlessGenreConflict(db, cleaned, error, input.id);
       }
     }),
 
@@ -302,11 +252,11 @@ export const genresRouter = router({
     .mutation(async ({ input, ctx }) => {
       const db = ctx.db ?? defaultDb;
       const responses: SuccessfulGenreLinkUnlinkResponse[] = [];
-      for (const g of input.genres) {
+      for (const genreName of input.genres) {
         const [genreRow] = await db
           .select({ id: genres.id })
           .from(genres)
-          .where(eq(genres.genre, g));
+          .where(eq(genres.genre, genreName));
 
         if (genreRow) {
           await db
@@ -320,7 +270,7 @@ export const genresRouter = router({
         }
         responses.push({
           message: 'Successful genre unlink',
-          genre: g,
+          genre: genreName,
           bookID: input.bookID,
         });
       }

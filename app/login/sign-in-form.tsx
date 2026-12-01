@@ -112,7 +112,7 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
           {hasSignInError ? (
             <div
               role="alert"
-              className="rounded-xl bg-[#fbefea] px-4 py-3 text-sm leading-[1.5] font-bold text-[#9a3b26]"
+              className="rounded-xl bg-[#fbefea] px-4 py-3 text-sm leading-normal font-bold text-[#9a3b26]"
             >
               That email and password don&apos;t match. Try again, or{' '}
               <button
@@ -164,7 +164,7 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
           <Link href="/create-account" className={OUTLINED_BUTTON_CLASS}>
             Create an account
           </Link>
-          <p className="m-0 text-[13px] leading-[1.5] font-semibold text-[#6b645d]">
+          <p className="m-0 text-[13px] leading-normal font-semibold text-[#6b645d]">
             Owning an account allows you to track your orders and order history.
             No notifications or emails (besides order confirmation) will be sent
             to you without explicitly opting in to receive them. You may also

@@ -112,7 +112,7 @@ export default function NotificationPreferencesPane({
         />
       </div>
       <PaneStatusMessage status={status} />
-      <p className="m-0 text-[13px] leading-[1.5] font-semibold text-[#6b645d]">
+      <p className="m-0 text-[13px] leading-normal font-semibold text-[#6b645d]">
         Order and shipping emails about a purchase always go out, so you never
         miss a delivery.
       </p>

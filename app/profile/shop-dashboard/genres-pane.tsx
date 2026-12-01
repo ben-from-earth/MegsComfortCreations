@@ -8,10 +8,11 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { trpc } from 'lib/trpc/client';
+import { cleanedGenreName, genreNameError } from 'lib/helpers/genre-name';
+import { PROFILE_CARD_CLASS } from '@/profile/pane-status';
 
 type AddMessage = { kind: 'error' | 'success'; text: string };
 
-const cardClassName = 'bg-[#fffdf8] shadow-[inset_0_0_0_1px_#e6dccb]';
 const outlinedButtonClassName =
   'h-[34px] cursor-pointer rounded-[10px] border bg-transparent px-3 text-[13px] font-extrabold disabled:cursor-not-allowed disabled:opacity-60';
 const neutralButtonClassName = `${outlinedButtonClassName} border-[#d8ccb9] text-[#1f1b18]`;
@@ -111,8 +112,8 @@ function GenreEditRow({
 }) {
   const inputId = useId();
   const [draft, setDraft] = useState(genre);
-  const [emptyError, setEmptyError] = useState<string | null>(null);
-  const shownError = emptyError ?? error;
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const shownError = draftError ?? error;
   const helper =
     bookCount === 0
       ? 'No books use this genre yet.'
@@ -123,13 +124,14 @@ function GenreEditRow({
     if (isPending) {
       return;
     }
-    const cleaned = draft.trim().replace(/\s+/g, ' ');
-    if (cleaned.length === 0) {
-      setEmptyError('A genre needs a name.');
-      return;
-    }
+    const cleaned = cleanedGenreName(draft);
     if (cleaned === genre) {
       onCancel();
+      return;
+    }
+    const nameError = genreNameError(cleaned);
+    if (nameError) {
+      setDraftError(nameError);
       return;
     }
     onSubmit(cleaned);
@@ -162,7 +164,7 @@ function GenreEditRow({
             autoFocus
             onChange={(event) => {
               setDraft(event.target.value);
-              setEmptyError(null);
+              setDraftError(null);
               onDraftChange();
             }}
             className={`${inputClassName} h-[42px] flex-[1_1_220px] ${
@@ -269,15 +271,20 @@ export default function GenresPane() {
   const [openRow, setOpenRow] = useState<OpenRow | null>(null);
   const [rowError, setRowError] = useState<string | null>(null);
   const [listNote, setListNote] = useState<string | null>(null);
+
+  async function refreshGenreLists() {
+    await Promise.all([
+      utils.genres.listForEditor.invalidate(),
+      utils.genres.getAll.invalidate(),
+    ]);
+  }
+
   const renameGenre = trpc.genres.rename.useMutation({
     onSuccess: async (renamed) => {
       setListNote(`Renamed “${renamedFromRef.current}” to “${renamed.genre}”.`);
       setOpenRow(null);
       setRowError(null);
-      await Promise.all([
-        utils.genres.listForEditor.invalidate(),
-        utils.genres.getAll.invalidate(),
-      ]);
+      await refreshGenreLists();
     },
     onError: (error) => {
       setRowError(error.message || 'The genre could not be renamed.');
@@ -289,10 +296,7 @@ export default function GenresPane() {
       setOpenRow(null);
       setRowError(null);
       headingRef.current?.focus();
-      await Promise.all([
-        utils.genres.listForEditor.invalidate(),
-        utils.genres.getAll.invalidate(),
-      ]);
+      await refreshGenreLists();
     },
     onError: (error) => {
       setRowError(error.message || 'The genre could not be deleted.');
@@ -304,10 +308,7 @@ export default function GenresPane() {
       setName('');
       setAddedGenreId(created.id);
       setMessage({ kind: 'success', text: `Added “${created.genre}”.` });
-      await Promise.all([
-        utils.genres.listForEditor.invalidate(),
-        utils.genres.getAll.invalidate(),
-      ]);
+      await refreshGenreLists();
     },
     onError: (error) => {
       setMessage({
@@ -329,18 +330,24 @@ export default function GenresPane() {
     if (createGenre.isPending) {
       return;
     }
-    if (name.trim().length === 0) {
+    const cleaned = cleanedGenreName(name);
+    if (cleaned.length === 0) {
       setMessage({ kind: 'error', text: 'Type a genre name first.' });
       return;
     }
-    createGenre.mutate({ genre: name });
+    const nameError = genreNameError(cleaned);
+    if (nameError) {
+      setMessage({ kind: 'error', text: nameError });
+      return;
+    }
+    createGenre.mutate({ genre: cleaned });
   }
 
   return (
     <div className="flex max-w-[760px] flex-col gap-4">
       <form
         onSubmit={handleSubmit}
-        className={`${cardClassName} flex flex-col gap-2 rounded-2xl px-5 py-[18px]`}
+        className={`${PROFILE_CARD_CLASS} flex flex-col gap-2 px-5 py-[18px]`}
       >
         <label htmlFor={nameId} className="text-[14px] font-black">
           Add a genre
@@ -357,10 +364,8 @@ export default function GenresPane() {
             }}
             placeholder="e.g. Cozy Mystery"
             aria-describedby={messageId}
-            className={`h-12 min-w-0 flex-[1_1_260px] rounded-[10px] bg-white px-3 text-[15px] text-[#1f1b18] outline-none ${
-              isError
-                ? 'border border-[#b0533a] shadow-[0_0_0_1px_#b0533a]'
-                : 'border border-[#cfc3b1]'
+            className={`${inputClassName} h-12 flex-[1_1_260px] ${
+              isError ? errorInputClassName : 'border border-[#cfc3b1]'
             }`}
           />
           <button
@@ -374,19 +379,9 @@ export default function GenresPane() {
         {message ? (
           <p
             id={messageId}
-            role={
-              message.kind === 'error'
-                ? 'alert'
-                : message.kind === 'success'
-                  ? 'status'
-                  : undefined
-            }
-            className={`m-0 text-[13px] ${
-              isError
-                ? 'font-extrabold text-[#9a3b26]'
-                : message.kind === 'success'
-                  ? 'font-extrabold text-[#24493b]'
-                  : 'font-semibold text-[#5b5047]'
+            role={message.kind === 'error' ? 'alert' : 'status'}
+            className={`m-0 text-[13px] font-extrabold ${
+              isError ? 'text-[#9a3b26]' : 'text-[#24493b]'
             }`}
           >
             {message.text}
@@ -394,7 +389,7 @@ export default function GenresPane() {
         ) : null}
       </form>
 
-      <section className={`${cardClassName} overflow-hidden rounded-2xl`}>
+      <section className={`${PROFILE_CARD_CLASS} overflow-hidden`}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece3d3] px-5 py-4">
           <h2
             ref={headingRef}

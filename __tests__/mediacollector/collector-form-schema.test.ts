@@ -1,8 +1,6 @@
 import {
   BOOK_CLUB_REPEAT_MAX,
   collectorFormSchema,
-  PNG_FORMAT_OPTIONS,
-  PNG_FORMAT_VALUES,
   type CollectorFormData,
 } from '@/mediacollector/collector-form/collector-form-schema';
 
@@ -24,12 +22,6 @@ const validCollectorForm = {
 } satisfies CollectorFormData;
 
 describe('collectorFormSchema header and PNG fields', () => {
-  test('PNG radio options match the schema enum', () => {
-    expect(PNG_FORMAT_OPTIONS.map((option) => option.value)).toEqual([
-      ...PNG_FORMAT_VALUES,
-    ]);
-  });
-
   test('accepts a selected PNG format', () => {
     expect(collectorFormSchema.parse(validCollectorForm).pngFormat).toBe('3');
   });

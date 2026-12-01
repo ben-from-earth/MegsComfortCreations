@@ -6,6 +6,7 @@ import LoadingWidget from '@/components/shared/loading-widget';
 import OrdersFilters, { type OrdersFilterText } from '@/orders/orders-filters';
 import OrdersTable from '@/orders/orders-table';
 import { MEDIA_TYPES, type MediaType } from 'lib/constants/media-types';
+import { pathnameWithSearchUpdates } from 'lib/helpers/pathname-with-search';
 import { trpc } from 'lib/trpc/client';
 
 const TEXT_KEYS = ['name', 'number', 'title', 'min', 'max'] as const;
@@ -20,23 +21,6 @@ function countParam(value: string) {
   }
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined;
-}
-
-function ordersHref(
-  pathname: string,
-  searchParams: URLSearchParams,
-  updates: Record<string, string | null>,
-) {
-  const params = new URLSearchParams(searchParams.toString());
-  for (const [key, value] of Object.entries(updates)) {
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-  }
-  const next = params.toString();
-  return next ? `${pathname}?${next}` : pathname;
 }
 
 function readText(searchParams: URLSearchParams): OrdersFilterText {
@@ -73,7 +57,7 @@ export default function OrdersManager() {
     }
     const timeout = window.setTimeout(() => {
       router.replace(
-        ordersHref(
+        pathnameWithSearchUpdates(
           pathname,
           current,
           Object.fromEntries(TEXT_KEYS.map((key) => [key, text[key] || null])),
@@ -102,7 +86,7 @@ export default function OrdersManager() {
         type={type}
         onTypeChange={(next) =>
           router.replace(
-            ordersHref(pathname, searchParams, {
+            pathnameWithSearchUpdates(pathname, searchParams, {
               type: next,
               ...(next === null ? { min: null, max: null } : {}),
             }),

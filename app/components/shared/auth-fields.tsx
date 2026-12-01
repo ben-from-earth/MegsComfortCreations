@@ -6,7 +6,7 @@ import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 export const AUTH_TITLE_CLASS =
   'm-0 font-(family-name:--font-dm-serif-display) text-[40px] leading-[1.05] font-normal';
 
-export const AUTH_INTRO_CLASS = 'm-0 text-base leading-[1.5] text-[#5b5047]';
+export const AUTH_INTRO_CLASS = 'm-0 text-base leading-normal text-[#5b5047]';
 
 export const PRIMARY_BUTTON_CLASS =
   'flex h-12 w-full cursor-pointer items-center justify-center rounded-[11px] border-0 bg-[#24493b] px-5 text-base font-black text-[#f5eee2] no-underline shadow-[0_4px_0_#17302a] hover:bg-[#17302a] disabled:cursor-default disabled:opacity-70';
