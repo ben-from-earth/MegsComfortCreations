@@ -1,0 +1,108 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import LoadingWidget from '@/components/shared/loading-widget';
+import ListingsFilters, {
+  EMPTY_LISTING_STATUS_COUNTS,
+} from '@/listings/listings-filters';
+import ListingsTable, {
+  PlusIcon,
+  newListingClassName,
+} from '@/listings/listings-table';
+import { SHOP_DIVISION_SLUGS, type ShopDivisionSlug } from '@/shop/shop-divisions';
+import {
+  LISTING_LIST_STATUSES,
+  type ListingListStatus,
+} from 'lib/constants/listings';
+import { pathnameWithSearchUpdates } from 'lib/helpers/pathname-with-search';
+import { trpc } from 'lib/trpc/client';
+
+function isDivision(value: string | null): value is ShopDivisionSlug {
+  return SHOP_DIVISION_SLUGS.some((slug) => slug === value);
+}
+
+function isStatus(value: string | null): value is ListingListStatus {
+  return LISTING_LIST_STATUSES.some((status) => status === value);
+}
+
+export default function ListingsManager() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const queryFromUrl = searchParams.get('q') ?? '';
+  const divisionParam = searchParams.get('division');
+  const statusParam = searchParams.get('status');
+  const division = isDivision(divisionParam) ? divisionParam : null;
+  const status = isStatus(statusParam) ? statusParam : null;
+  const [searchText, setSearchText] = useState(queryFromUrl);
+
+  useEffect(() => {
+    setSearchText(queryFromUrl);
+  }, [queryFromUrl]);
+
+  useEffect(() => {
+    if (searchText === queryFromUrl) {
+      return;
+    }
+    const timeout = window.setTimeout(() => {
+      router.replace(pathnameWithSearchUpdates(pathname, searchParams, { q: searchText || null }));
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchText, queryFromUrl, pathname, router, searchParams]);
+
+  const replaceFilter = (key: 'division' | 'status', value: string | null) => {
+    router.replace(pathnameWithSearchUpdates(pathname, searchParams, { [key]: value }));
+  };
+
+  const listQuery = trpc.listings.list.useQuery({
+    query: queryFromUrl || undefined,
+    division: division ?? undefined,
+    status: status ?? undefined,
+  });
+
+  const totals = listQuery.data?.totals;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        {totals ? (
+          <p className="m-0 text-sm font-semibold text-[#6b645d]">
+            {totals.all} listings · {totals.active} live in the shop ·{' '}
+            {totals.draft} drafts
+          </p>
+        ) : (
+          <span />
+        )}
+        <Link href="/listings/new" className={newListingClassName}>
+          <PlusIcon />
+          New listing
+        </Link>
+      </div>
+
+      <ListingsFilters
+        searchText={searchText}
+        onSearchTextChange={setSearchText}
+        division={division}
+        onDivisionChange={(next) => replaceFilter('division', next)}
+        status={status}
+        onStatusChange={(next) => replaceFilter('status', next)}
+        statusCounts={listQuery.data?.statusCounts ?? EMPTY_LISTING_STATUS_COUNTS}
+      />
+
+      {listQuery.isLoading ? <LoadingWidget message="Loading listings" /> : null}
+      {listQuery.error ? (
+        <p className="m-0 text-sm font-semibold text-[#9a3b26]">
+          Couldn’t load listings. Try again.
+        </p>
+      ) : null}
+      {listQuery.data ? (
+        <ListingsTable
+          rows={listQuery.data.rows}
+          emptyDatabase={listQuery.data.totals.all === 0}
+        />
+      ) : null}
+    </div>
+  );
+}

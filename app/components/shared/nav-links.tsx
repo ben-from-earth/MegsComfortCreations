@@ -35,8 +35,6 @@ const PUBLIC_LINKS = [
 const ADMIN_LINKS = [
   { href: '/mediacollector', label: 'Collector' },
   { href: '/library', label: 'Library' },
-  { href: '/orders', label: 'Orders' },
-  { href: '/listings', label: 'Listings' },
 ] as const;
 
 function tabClass(paddingClass: 'px-[18px]' | 'px-3.5') {

@@ -101,7 +101,7 @@ function DivisionBanner({ shopDivision }: { shopDivision: ShopDivision }) {
           >
             {shopDivision.label}
           </h1>
-          <p className="mt-2.5 mb-0 text-[17px] leading-[1.5] text-[#3a2f28]">
+          <p className="mt-2.5 mb-0 text-[17px] leading-normal text-[#3a2f28]">
             {shopDivision.blurb}
           </p>
         </div>
@@ -197,7 +197,11 @@ export default async function ShopDivisionPage({
                 return (
                   <Link
                     key={option}
-                    href={divisionHref(shopDivision.slug, option, availableOnly)}
+                    href={divisionHref(
+                      shopDivision.slug,
+                      option,
+                      availableOnly,
+                    )}
                     scroll={false}
                     aria-current={isCurrent ? 'true' : undefined}
                     className={`inline-flex h-8 items-center rounded-[9px] px-3 text-[13px] font-extrabold no-underline ${

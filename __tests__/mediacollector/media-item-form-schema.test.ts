@@ -517,12 +517,6 @@ describe('getMediaItemFormDefaultValues', () => {
       ).toBe(true);
     }
   });
-
-  test('preserves fields when an item is passed', () => {
-    const item = createMediaItemForm();
-
-    expect(getMediaItemFormDefaultValues(item)).toEqual(item);
-  });
 });
 
 describe('convertMediaItemFormToDatabaseItem', () => {

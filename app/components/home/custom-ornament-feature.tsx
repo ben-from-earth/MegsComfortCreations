@@ -50,7 +50,7 @@ export default function CustomOrnamentFeature() {
         </p>
         <Link
           href={homeCustomOrnament.button.href}
-          className="mt-7 inline-flex h-14 items-center gap-3 rounded-md bg-[#24493b] px-7 text-[13px] font-extrabold tracking-[2px] text-[#f5eee2] uppercase shadow-[0_4px_0_#17302a]"
+          className="mt-7 inline-flex h-14 items-center gap-3 rounded-[10px] bg-[#2a4637] px-7 text-base font-extrabold text-white"
         >
           {homeCustomOrnament.button.label}
           <svg

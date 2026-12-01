@@ -1,6 +1,5 @@
 import { createContext } from 'react';
-import { Genre } from '@/lib/enums/genre-enums';
 
-const GenreContext = createContext<Genre[]>([]);
+const GenreContext = createContext<string[]>([]);
 
 export default GenreContext;

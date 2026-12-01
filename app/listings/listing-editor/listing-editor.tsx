@@ -10,6 +10,7 @@ import {
   listingFormSchema,
   type ListingFormValues,
 } from '@/listings/listing-form-schema';
+import { profileTabHref } from 'lib/auth/profile-tabs';
 import { trpc } from 'lib/trpc/client';
 import DeleteListing from './delete-listing-dialog';
 import DetailsCard, { NewListingUrl, SavedListingUrl } from './details-card';
@@ -98,12 +99,12 @@ export default function ListingEditor({
       <form
         noValidate
         onSubmit={form.handleSubmit(onSubmit)}
-        className="mx-auto flex w-full max-w-[1360px] flex-col gap-[18px] px-10 pt-6 pb-14"
+        className="flex w-full flex-col gap-[18px]"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <Link
-              href="/listings"
+              href={profileTabHref('listings')}
               className="inline-flex items-center gap-1 text-[13px] font-extrabold text-[#4a443f] no-underline"
             >
               <svg
@@ -158,7 +159,7 @@ export default function ListingEditor({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-[#3d3935] px-[18px] text-sm font-extrabold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3d3935] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#2a4637] px-5 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#e3ddd5] disabled:text-[#5f5851]"
               >
                 {saveLabel}
               </button>

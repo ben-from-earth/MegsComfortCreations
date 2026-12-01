@@ -9,7 +9,6 @@ import LibraryPageContext, {
 } from 'lib/context/library-page-context';
 import { PostSavedMediaItem } from 'lib/interfaces/global-interfaces';
 import { MediaType } from 'lib/constants/media-types';
-import { allGenres, NO_GENRE_FILTER } from '@/lib/enums/genre-enums';
 import { DatabaseSortOption } from 'lib/constants/database-sort-options';
 
 export interface LibraryList {
@@ -20,10 +19,7 @@ export interface LibraryList {
   max: number;
 }
 
-export type LibraryGenreFilter =
-  | (typeof allGenres)[number]
-  | ''
-  | typeof NO_GENRE_FILTER;
+export type LibraryGenreFilter = string;
 
 export default function LibraryPage() {
   const [libraryList, setLibraryList] = useState<LibraryList>({

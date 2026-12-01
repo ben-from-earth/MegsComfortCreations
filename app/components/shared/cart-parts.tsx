@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useState, type ReactNode } from 'react';
+import { PRIMARY_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import Modal from '@/components/ui/modal';
 import { useCart } from 'lib/cart/cart-context';
 import { cartLineNotice } from 'lib/cart/cart-notices';
@@ -178,7 +179,7 @@ function CheckoutComingSoonModal({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="h-11 cursor-pointer self-end rounded-[10px] border-0 bg-[#24493b] px-5 text-sm font-black tracking-[1.2px] text-[#f5eee2] uppercase"
+          className={`${PRIMARY_BUTTON_CLASS} self-end`}
         >
           OK
         </button>
@@ -208,7 +209,7 @@ export function CartCheckoutSummary({ children }: { children?: ReactNode }) {
         onClick={() => {
           if (startCheckout() === 'coming_soon') setShowComingSoon(true);
         }}
-        className="h-14 w-full cursor-pointer rounded-[10px] border-0 bg-[#24493b] text-[15px] font-black tracking-[1.6px] text-[#f5eee2] uppercase shadow-[0_4px_0_#17302a] disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${PRIMARY_BUTTON_CLASS} w-full`}
       >
         Checkout
       </button>

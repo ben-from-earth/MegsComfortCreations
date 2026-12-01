@@ -710,7 +710,7 @@ function MediaCollectorContent({
             </div>
           </section>
         </form>
-        {isLoadingOrder ? <LoadingWidget message="Loading order" /> : null}
+        {isLoadingOrder ? <LoadingWidget message="Loading order" overlay /> : null}
         {loadingState?.step === 'collecting' ? (
           <CollectingCoversModal
             progress={loadingState.progress}

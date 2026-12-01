@@ -48,7 +48,7 @@ export default async function NavBar() {
         <NavLinks isAdmin={session?.user.role === 'admin'} />
 
         <CartButton />
-        <ProfileButton />
+        <ProfileButton userName={session?.user.name ?? null} />
       </div>
       <div
         aria-hidden="true"
