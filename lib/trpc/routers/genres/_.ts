@@ -1,20 +1,19 @@
 import { router, adminProcedure } from 'lib/trpc/trpc';
 import { z } from 'zod';
-import { Genre as GenreEnum } from '@/lib/enums/genre-enums';
 import type { SuccessfulGenreLinkUnlinkResponse } from 'lib/interfaces/global-interfaces';
 import { db as defaultDb } from '@/db/client';
 import { genres, genresBooks } from '@/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 
 export const genresRouter = router({
   getAll: adminProcedure.query(async ({ ctx }) => {
     const db = ctx.db ?? defaultDb;
-    const rows = await db.select({ genre: genres.genre }).from(genres);
+    const rows = await db
+      .select({ genre: genres.genre })
+      .from(genres)
+      .orderBy(asc(genres.genre));
     const genreList = rows.map((row) => row.genre);
-    return { message: 'Success', genres: genreList } as {
-      message: string;
-      genres: GenreEnum[];
-    };
+    return { message: 'Success', genres: genreList };
   }),
 
   getForBook: adminProcedure

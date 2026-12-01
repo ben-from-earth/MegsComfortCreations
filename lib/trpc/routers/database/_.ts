@@ -57,7 +57,7 @@ import {
   mediaItemFormSchema,
   PLACEHOLDER_MEDIA_IMAGE_URL,
 } from '@/mediacollector/collector-form/media-item-form-schema';
-import { allGenres, NO_GENRE_FILTER } from '@/lib/enums/genre-enums';
+import { NO_GENRE_FILTER } from 'lib/constants/genre-filter';
 import { DATABASE_SORT_OPTIONS } from 'lib/constants/database-sort-options';
 import {
   MEDIA_TYPE_DEFINITIONS,
@@ -516,7 +516,7 @@ export const databaseRouter = router({
         page: z.number().int().positive(),
         sort: sortKey,
         ascDesc: z.enum(['asc', 'desc']),
-        genre: z.enum([...allGenres, '', NO_GENRE_FILTER] as const),
+        genre: z.string().max(60),
       }),
     )
     .query(async ({ input, ctx }) => {

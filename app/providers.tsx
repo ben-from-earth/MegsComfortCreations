@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react';
 import { CartProvider } from 'lib/cart/cart-context';
 import GenreContext from 'lib/context/genre-context';
 import { trpc } from 'lib/trpc/client';
-import { Genre } from './lib/enums/genre-enums';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const [genres, setGenres] = useState<Genre[]>([]);
+  const [genres, setGenres] = useState<string[]>([]);
   const { data } = trpc.genres.getAll.useQuery(undefined, {
     staleTime: 5 * 60 * 1000,
   });

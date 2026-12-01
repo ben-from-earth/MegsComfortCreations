@@ -4,7 +4,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import GenreContext from 'lib/context/genre-context';
 import { useLibraryPageContext } from 'lib/context/library-page-context';
 import { MEDIA_TYPE_DEFINITIONS, MediaType } from 'lib/constants/media-types';
-import { NO_GENRE_FILTER } from '@/lib/enums/genre-enums';
+import { NO_GENRE_FILTER } from 'lib/constants/genre-filter';
 import {
   BOOK_SORT_SELECT_OPTIONS,
   NON_BOOK_SORT_SELECT_OPTIONS,
