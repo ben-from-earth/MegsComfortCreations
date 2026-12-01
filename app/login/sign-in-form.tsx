@@ -56,7 +56,7 @@ export default function SignInForm() {
   if (screen.name === 'sign-in') {
     return (
       <AuthCard
-        noteHeading="Welcome back!"
+        noteHeading="Welcome!"
         noteBody="Track your orders, keep your addresses handy, and pick up where you left off."
       >
         <SignInPane onForgot={showForgot} />
@@ -165,9 +165,10 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
             Create an account
           </Link>
           <p className="m-0 text-[13px] leading-[1.5] font-semibold text-[#6b645d]">
-            You can also check out as a guest. Owning an account allows you to
-            track your orders and order history. No notifications or emails
-            will be sent to you without explicitly opting in to receive them!
+            Owning an account allows you to track your orders and order history.
+            No notifications or emails (besides order confirmation) will be sent
+            to you without explicitly opting in to receive them. You may also
+            checkout as a guest.
           </p>
         </Form>
       )}

@@ -248,10 +248,16 @@ export const orderCovers = pgTable(
 );
 
 // ---------- genres ----------
-export const genres = pgTable('genres', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  genre: text('genre').notNull().unique(),
-});
+export const genres = pgTable(
+  'genres',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    genre: text('genre').notNull().unique(),
+  },
+  (table) => [
+    uniqueIndex('genres_genre_lower_unique').on(sql`lower(${table.genre})`),
+  ],
+);
 
 // ---------- genres_books ----------
 export const genresBooks = pgTable('genres_books', {
