@@ -4,6 +4,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import Modal from '@/components/ui/modal';
 import type { ListingFormValues } from '@/listings/listing-form-schema';
 import { formatPriceCents, parsePriceInput } from 'lib/helpers/money';
+import { profileTabHref } from 'lib/auth/profile-tabs';
 import { trpc } from 'lib/trpc/client';
 
 const DELETE_FAILED_MESSAGE = 'Couldn’t delete. Try again.';
@@ -76,7 +77,7 @@ function DeleteListingDialog({
       utils.listings.list.invalidate(),
       utils.listings.get.invalidate({ id: listingId }, { refetchType: 'none' }),
     ]);
-    router.push('/listings');
+    router.push(profileTabHref('listings'));
   };
 
   const cover = images[0];

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import LoadingWidget from '@/components/shared/loading-widget';
 import ListingEditor from '@/listings/listing-editor/listing-editor';
 import { toListingFormValues } from '@/listings/listing-form-schema';
+import { profileTabHref } from 'lib/auth/profile-tabs';
 import { trpc } from 'lib/trpc/client';
 
 export default function EditListingPage() {
@@ -18,9 +19,9 @@ export default function EditListingPage() {
   const isMissing = listingQuery.error?.data?.code === 'NOT_FOUND';
   if (!listingQuery.data || isMissing) {
     return (
-      <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-3 px-10 pt-6 pb-14">
+      <div className="flex flex-col gap-3">
         <Link
-          href="/listings"
+          href={profileTabHref('listings')}
           className="text-[13px] font-extrabold text-[#4a443f] no-underline"
         >
           ‹ All listings
@@ -30,7 +31,7 @@ export default function EditListingPage() {
             ? 'This listing doesn’t exist.'
             : 'Couldn’t load this listing. Try again.'}
         </p>
-      </main>
+      </div>
     );
   }
 

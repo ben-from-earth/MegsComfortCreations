@@ -1,6 +1,9 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { Suspense, useState, useSyncExternalStore } from 'react';
+import LoadingWidget from '@/components/shared/loading-widget';
+import ListingsManager from '@/listings/listings-manager';
+import OrdersManager from '@/orders/orders-manager';
 import PasswordSecurityPane from '@/profile/panes/password-security-pane';
 import ProfileDetailsPane from '@/profile/panes/profile-details-pane';
 import ComingSoonPane from '@/profile/shop-dashboard/coming-soon-pane';
@@ -9,14 +12,12 @@ import DateRangeControl from '@/profile/shop-dashboard/date-range-control';
 import FinancesPane from '@/profile/shop-dashboard/finances-pane';
 import GenresPane from '@/profile/shop-dashboard/genres-pane';
 import MessagesPane from '@/profile/shop-dashboard/messages-pane';
-import OrdersPane from '@/profile/shop-dashboard/orders-pane';
 import {
   DEFAULT_DATE_RANGE,
-  SAMPLE_SHOP_ORDERS,
   THREADS_NEEDING_REPLY,
   type DateRange,
 } from '@/profile/shop-dashboard/sample-data';
-import ShopSidebar from '@/profile/shop-dashboard/shop-sidebar';
+import ShopFrame from '@/profile/shop-dashboard/shop-frame';
 import StatsPane from '@/profile/shop-dashboard/stats-pane';
 import { splitAccountName } from 'lib/auth/account-name';
 import type { AdminProfileTab } from 'lib/auth/profile-tabs';
@@ -33,6 +34,9 @@ const PANE_COPY = {
   },
   orders: {
     title: 'Orders',
+  },
+  listings: {
+    title: 'Listings',
   },
   finances: {
     title: 'Finances',
@@ -89,7 +93,17 @@ function DashboardPaneBody({
     case 'messages':
       return <MessagesPane />;
     case 'orders':
-      return <OrdersPane />;
+      return (
+        <Suspense fallback={<LoadingWidget message="Loading orders" />}>
+          <OrdersManager />
+        </Suspense>
+      );
+    case 'listings':
+      return (
+        <Suspense fallback={<LoadingWidget message="Loading listings" />}>
+          <ListingsManager />
+        </Suspense>
+      );
     case 'details':
       return <ProfileDetailsPane name={owner.name} email={owner.email} />;
     case 'security':
@@ -117,28 +131,22 @@ export default function ShopDashboard({
   const title = tab === 'dashboard' ? `${greeting}, ${firstName}` : copy.title;
 
   return (
-    <div className="flex min-h-screen flex-wrap bg-[#f5eee2] font-(family-name:--font-nunito) text-[#1f1b18]">
-      <ShopSidebar
-        activeTab={tab}
-        ownerFirstName={firstName}
-        counts={{
-          messages: THREADS_NEEDING_REPLY,
-          orders: SAMPLE_SHOP_ORDERS.length,
-        }}
-      />
-      <main className="flex min-w-0 flex-[999_1_640px] flex-col gap-[22px] px-9 pt-7 pb-16">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="m-0 font-(family-name:--font-dm-serif-display) text-[38px] leading-[1.05] font-normal">
-              {title}
-            </h1>
-          </div>
-          {RANGE_TABS.has(tab) ? (
-            <DateRangeControl value={range} onChange={setRange} />
-          ) : null}
+    <ShopFrame
+      activeTab={tab}
+      ownerFirstName={firstName}
+      messageCount={THREADS_NEEDING_REPLY}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 font-(family-name:--font-dm-serif-display) text-[38px] leading-[1.05] font-normal">
+            {title}
+          </h1>
         </div>
-        <DashboardPaneBody tab={tab} owner={owner} range={range} />
-      </main>
-    </div>
+        {RANGE_TABS.has(tab) ? (
+          <DateRangeControl value={range} onChange={setRange} />
+        ) : null}
+      </div>
+      <DashboardPaneBody tab={tab} owner={owner} range={range} />
+    </ShopFrame>
   );
 }

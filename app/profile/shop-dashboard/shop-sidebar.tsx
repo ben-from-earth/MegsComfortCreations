@@ -54,19 +54,6 @@ const ICONS = {
       <path d="M19 20v-6" />
     </svg>
   ),
-  collector: (
-    <svg {...ICON_PROPS}>
-      <path d="M4 5h5v14H4z" />
-      <path d="M10 5h4v14h-4z" />
-      <path d="M15.5 6.2l3.8-1 3 13.6-3.8 1z" />
-    </svg>
-  ),
-  library: (
-    <svg {...ICON_PROPS}>
-      <path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
-      <path d="M5 17a3 3 0 0 1 3-3h10" />
-    </svg>
-  ),
   templates: (
     <svg {...ICON_PROPS}>
       <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -94,15 +81,12 @@ const ICONS = {
   ),
 } satisfies Record<string, ReactNode>;
 
-type SidebarItem =
-  | {
-      kind: 'tab';
-      tab: AdminProfileTab;
-      label: string;
-      icon: ReactNode;
-      badge?: 'messages' | 'orders' | 'soon';
-    }
-  | { kind: 'link'; href: string; label: string; icon: ReactNode };
+type SidebarItem = {
+  tab: AdminProfileTab;
+  label: string;
+  icon: ReactNode;
+  badge?: 'messages' | 'soon';
+};
 
 type SidebarGroup = { title: string | null; items: readonly SidebarItem[] };
 
@@ -111,59 +95,40 @@ const GROUPS: readonly SidebarGroup[] = [
     title: null,
     items: [
       {
-        kind: 'tab',
         tab: 'dashboard',
         label: 'Dashboard',
         icon: ICONS.dashboard,
       },
       {
-        kind: 'tab',
         tab: 'messages',
         label: 'Messages',
         icon: ICONS.messages,
         badge: 'messages',
       },
       {
-        kind: 'tab',
         tab: 'orders',
         label: 'Orders',
         icon: ICONS.orders,
-        badge: 'orders',
       },
       {
-        kind: 'link',
-        href: '/listings',
+        tab: 'listings',
         label: 'Listings',
         icon: ICONS.listings,
       },
-      { kind: 'tab', tab: 'finances', label: 'Finances', icon: ICONS.finances },
-      { kind: 'tab', tab: 'stats', label: 'Stats', icon: ICONS.stats },
-    ],
-  },
-  {
-    title: 'Make',
-    items: [
-      {
-        kind: 'link',
-        href: '/mediacollector',
-        label: 'Collector',
-        icon: ICONS.collector,
-      },
-      { kind: 'link', href: '/library', label: 'Library', icon: ICONS.library },
+      { tab: 'finances', label: 'Finances', icon: ICONS.finances },
+      { tab: 'stats', label: 'Stats', icon: ICONS.stats },
     ],
   },
   {
     title: 'Admin tools',
     items: [
       {
-        kind: 'tab',
         tab: 'templates',
         label: 'Edit templates',
         icon: ICONS.templates,
         badge: 'soon',
       },
       {
-        kind: 'tab',
         tab: 'genres',
         label: 'Edit genres',
         icon: ICONS.genres,
@@ -174,13 +139,11 @@ const GROUPS: readonly SidebarGroup[] = [
     title: 'Settings',
     items: [
       {
-        kind: 'tab',
         tab: 'details',
         label: 'Profile details',
         icon: ICONS.details,
       },
       {
-        kind: 'tab',
         tab: 'security',
         label: 'Password & security',
         icon: ICONS.security,
@@ -196,7 +159,7 @@ function ItemBadge({
   badge,
   counts,
 }: {
-  badge: 'messages' | 'orders' | 'soon';
+  badge: 'messages' | 'soon';
   counts: SidebarCounts;
 }) {
   if (badge === 'soon') {
@@ -206,18 +169,15 @@ function ItemBadge({
       </span>
     );
   }
-  const count = counts[badge];
-  if (count === 0) return null;
+  if (counts.messages === 0) return null;
   return (
-    <span
-      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-black ${badge === 'messages' ? 'bg-[#c4452a] text-white' : 'bg-[#f6a27e] text-[#1f1b18]'}`}
-    >
-      {count}
+    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c4452a] px-1.5 text-[11px] font-black text-white">
+      {counts.messages}
     </span>
   );
 }
 
-type SidebarCounts = { messages: number; orders: number };
+type SidebarCounts = { messages: number };
 
 export default function ShopSidebar({
   activeTab,
@@ -256,18 +216,6 @@ export default function ShopSidebar({
             </p>
           ) : null}
           {group.items.map((item) => {
-            if (item.kind === 'link') {
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`${ITEM_CLASS} text-[#f5eee2] hover:bg-[rgba(245,238,226,.08)]`}
-                >
-                  {item.icon}
-                  <span className="min-w-0 flex-1">{item.label}</span>
-                </Link>
-              );
-            }
             const isActive = item.tab === activeTab;
             return (
               <Link

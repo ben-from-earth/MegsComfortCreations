@@ -1,4 +1,5 @@
 import {
+  adminProfileHref,
   adminProfileTab,
   adminProfileTabs,
   customerProfileTab,
@@ -22,7 +23,21 @@ describe('profile tab from the URL', () => {
 
   test('falls back when the tab belongs to the other role', () => {
     expect(customerProfileTab('dashboard')).toBe('orders');
+    expect(customerProfileTab('listings')).toBe('orders');
     expect(adminProfileTab('addresses')).toBe('dashboard');
+  });
+
+  test('keeps order and listing filters when an old URL moves to the profile', () => {
+    expect(
+      adminProfileHref('orders', {
+        name: 'Ada',
+        type: 'book',
+        tab: 'dashboard',
+      }),
+    ).toBe('/profile?tab=orders&name=Ada&type=book');
+    expect(
+      adminProfileHref('listings', { q: 'shelf', status: ['draft', 'active'] }),
+    ).toBe('/profile?tab=listings&q=shelf&status=draft&status=active');
   });
 
   test('falls back on an unknown tab', () => {

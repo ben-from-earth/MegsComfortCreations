@@ -10,6 +10,7 @@ export const adminProfileTabs = [
   'dashboard',
   'messages',
   'orders',
+  'listings',
   'finances',
   'stats',
   'templates',
@@ -49,4 +50,23 @@ export function adminProfileTab(
 
 export function profileTabHref(tab: CustomerProfileTab | AdminProfileTab) {
   return `/profile?tab=${tab}`;
+}
+
+export function adminProfileHref(
+  tab: AdminProfileTab,
+  searchParams: Record<string, string | string[] | undefined>,
+) {
+  const params = new URLSearchParams();
+  params.set('tab', tab);
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (key === 'tab' || value === undefined) continue;
+    if (typeof value === 'string') {
+      params.set(key, value);
+    } else {
+      for (const item of value) {
+        params.append(key, item);
+      }
+    }
+  }
+  return `/profile?${params.toString()}`;
 }
