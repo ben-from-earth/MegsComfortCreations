@@ -27,38 +27,30 @@ type ShopOwner = {
 };
 
 const PANE_COPY = {
-  dashboard: { title: '', subtitle: "Here's how the shop is doing." },
+  dashboard: { title: '' },
   messages: {
     title: 'Messages',
-    subtitle: 'Customer conversations, with their order right beside them.',
   },
   orders: {
     title: 'Orders',
-    subtitle: 'What to make next, sorted by ship-by date.',
   },
   finances: {
     title: 'Finances',
-    subtitle: "Money in, money out, and what's left.",
   },
-  stats: { title: 'Stats', subtitle: "Visits, orders and what's selling." },
+  stats: { title: 'Stats' },
   templates: {
-    title: 'Edit templates',
-    subtitle: 'Manage the print templates the Collector uses.',
+    title: 'Edit Print Templates',
   },
   genres: {
-    title: 'Edit genres',
-    subtitle:
-      'The genres you can tag books with in the Collector and Library.',
+    title: 'Edit Genres',
   },
   details: {
     title: 'Profile details',
-    subtitle: 'Your name and how to reach you.',
   },
   security: {
     title: 'Password & security',
-    subtitle: 'Change your password or sign out of other devices.',
   },
-} satisfies Record<AdminProfileTab, { title: string; subtitle: string }>;
+} satisfies Record<AdminProfileTab, { title: string }>;
 
 function greetingForHour(hour: number) {
   if (hour < 12) return 'Good morning';
@@ -140,9 +132,6 @@ export default function ShopDashboard({
             <h1 className="m-0 font-(family-name:--font-dm-serif-display) text-[38px] leading-[1.05] font-normal">
               {title}
             </h1>
-            <p className="m-0 text-[15px] font-semibold text-[#5b5047]">
-              {copy.subtitle}
-            </p>
           </div>
           {RANGE_TABS.has(tab) ? (
             <DateRangeControl value={range} onChange={setRange} />
