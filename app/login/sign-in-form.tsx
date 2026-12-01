@@ -9,7 +9,6 @@ import AuthCard from '@/components/shared/auth-card';
 import {
   AUTH_INTRO_CLASS,
   AUTH_TITLE_CLASS,
-  AuthCheckbox,
   AuthPasswordField,
   AuthTextField,
   OUTLINED_BUTTON_CLASS,
@@ -25,7 +24,6 @@ import {
 type SignInValues = {
   email: string;
   password: string;
-  rememberMe: boolean;
 };
 
 type ResetValues = {
@@ -35,7 +33,6 @@ type ResetValues = {
 const signInSchema = Yup.object({
   email: Yup.string().trim().required('Enter your email address.'),
   password: Yup.string().required('Enter your password.'),
-  rememberMe: Yup.boolean(),
 });
 
 const resetSchema = Yup.object({
@@ -88,14 +85,13 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
 
   return (
     <Formik<SignInValues>
-      initialValues={{ email: '', password: '', rememberMe: true }}
+      initialValues={{ email: '', password: '' }}
       validationSchema={signInSchema}
       onSubmit={async (values) => {
         setHasSignInError(false);
         const { error } = await authClient.signIn.email({
           email: values.email.trim(),
           password: values.password,
-          rememberMe: values.rememberMe,
           callbackURL: '/profile',
         });
         if (error) {
@@ -146,9 +142,6 @@ function SignInPane({ onForgot }: { onForgot: (email: string) => void }) {
               </button>
             }
           />
-          <AuthCheckbox name="rememberMe">
-            Keep me signed in on this device
-          </AuthCheckbox>
           <button
             type="submit"
             disabled={isSubmitting}

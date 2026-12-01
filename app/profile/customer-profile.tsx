@@ -7,7 +7,6 @@ import ProfileDetailsPane from '@/profile/panes/profile-details-pane';
 import YourOrdersPane from '@/profile/panes/your-orders-pane';
 import { SAMPLE_ORDERS } from '@/profile/sample-orders';
 import SignOutButton from '@/profile/sign-out-button';
-import { OUTLINED_BUTTON_CLASS } from '@/components/shared/auth-fields';
 import { accountInitials, splitAccountName } from 'lib/auth/account-name';
 import { profileTabHref, type CustomerProfileTab } from 'lib/auth/profile-tabs';
 
@@ -18,16 +17,19 @@ type CustomerProfileUser = {
 };
 
 const ICON_PROPS = {
-  width: 20,
-  height: 20,
+  width: 18,
+  height: 18,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.8,
+  strokeWidth: 1.9,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
 } as const;
+
+const ITEM_CLASS =
+  'flex h-[42px] items-center gap-3 rounded-[10px] px-3 text-sm font-extrabold no-underline';
 
 const PANES = [
   {
@@ -67,7 +69,7 @@ const PANES = [
   {
     tab: 'notifications',
     label: 'Notification preferences',
-    intro: 'Choose which emails you get from Comfort Creations.',
+    intro: 'A receipt goes out with every order. Choose any extra emails.',
     icon: (
       <svg {...ICON_PROPS}>
         <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
@@ -122,34 +124,36 @@ export default function CustomerProfile({
   user: CustomerProfileUser;
 }) {
   const activePane = PANES.find((pane) => pane.tab === tab) ?? PANES[0];
-  const { firstName } = splitAccountName(user.name);
+  const firstName = splitAccountName(user.name).firstName || 'friend';
+  const title =
+    activePane.tab === 'orders' ? `Hi, ${firstName}` : activePane.label;
 
   return (
-    <div className="min-h-screen bg-[#f5eee2] font-(family-name:--font-nunito) text-[#1f1b18]">
-      <main className="mx-auto flex max-w-[1180px] flex-col gap-8 px-8 pt-12 pb-20">
-        <div className="flex items-center gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-14 flex-none items-center justify-center rounded-full bg-[#24493b] text-lg font-black text-[#f5eee2]"
-          >
-            {accountInitials(user.name)}
-          </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className="m-0 font-(family-name:--font-dm-serif-display) text-[38px] leading-[1.05] font-normal">
-              Hi, {firstName || 'friend'}
-            </h1>
-            <p className="m-0 truncate text-[15px] font-semibold text-[#6b645d]">
-              {user.email}
-            </p>
+    <div className="flex min-h-screen flex-wrap bg-[#f5eee2] font-(family-name:--font-nunito) text-[#1f1b18]">
+      <nav
+        aria-label="Account settings"
+        className="flex w-full flex-col bg-[#24493b] px-3.5 pt-6 pb-4 text-[#f5eee2] md:sticky md:top-0 md:h-dvh md:w-[260px] md:max-w-[260px] md:shrink-0 md:self-start"
+      >
+        <div className="flex min-h-0 flex-1 flex-col gap-[18px] md:overflow-y-auto">
+          <div className="flex items-center gap-3 px-2">
+            <span
+              aria-hidden="true"
+              className="flex size-10 flex-none items-center justify-center rounded-full bg-[#f5eee2] text-[15px] font-black text-[#24493b]"
+            >
+              {accountInitials(user.name)}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-[15px] font-black">
+                {firstName}
+              </span>
+              <span className="truncate text-xs font-bold text-[#b8c4a7]">
+                {user.email}
+              </span>
+            </span>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-start gap-8">
-          <nav
-            aria-label="Account settings"
-            className="flex flex-[1_1_240px] flex-col gap-1.5 md:max-w-[260px]"
-          >
-            <p className="m-0 mb-1 px-3 text-[11px] font-black tracking-[1.6px] text-[#6b645d] uppercase">
+          <div className="flex flex-col gap-1">
+            <p className="m-0 mb-1 px-3 text-[11px] font-black tracking-[1.6px] text-[#9fb39a] uppercase">
               Your account
             </p>
             {PANES.map((pane) => {
@@ -159,39 +163,36 @@ export default function CustomerProfile({
                   key={pane.tab}
                   href={profileTabHref(pane.tab)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-extrabold no-underline ${isActive ? 'bg-white text-[#1f1b18] shadow-[inset_3px_0_0_#c4452a,0_2px_8px_rgba(60,40,25,.08)]' : 'text-[#3a2f28] hover:bg-[#fbf6ec]'}`}
+                  className={`${ITEM_CLASS} ${isActive ? 'bg-[#f5eee2] text-[#24493b]' : 'text-[#f5eee2] hover:bg-[rgba(245,238,226,.08)]'}`}
                 >
-                  <span
-                    className={`flex flex-none ${isActive ? 'text-[#c4452a]' : 'text-[#6b645d]'}`}
-                  >
-                    {pane.icon}
-                  </span>
+                  {pane.icon}
                   <span className="min-w-0 flex-1">{pane.label}</span>
                   {pane.tab === 'orders' ? (
-                    <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#ebe2d3] px-2 text-xs font-black text-[#3a2f28]">
+                    <span
+                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-black ${isActive ? 'bg-[#24493b] text-[#f5eee2]' : 'bg-[rgba(245,238,226,.18)] text-[#f5eee2]'}`}
+                    >
                       {SAMPLE_ORDERS.length}
                     </span>
                   ) : null}
                 </Link>
               );
             })}
-            <SignOutButton
-              className={`${OUTLINED_BUTTON_CLASS} mt-4 w-full`}
-            />
-          </nav>
-
-          <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-            <div className="flex flex-col gap-1">
-              <h2 className="m-0 font-(family-name:--font-dm-serif-display) text-[30px] leading-[1.1] font-normal">
-                {activePane.label}
-              </h2>
-              <p className="m-0 text-[15px] font-semibold text-[#5b5047]">
-                {activePane.intro}
-              </p>
-            </div>
-            <CustomerPane tab={activePane.tab} user={user} />
-          </section>
+          </div>
         </div>
+
+        <SignOutButton className="mt-4 flex h-11 w-full shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#f5eee2] px-5 text-base font-extrabold text-[#2a4637] hover:bg-white" />
+      </nav>
+
+      <main className="flex min-w-0 flex-[999_1_640px] flex-col gap-[22px] px-9 pt-7 pb-16">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 font-(family-name:--font-dm-serif-display) text-[38px] leading-[1.05] font-normal">
+            {title}
+          </h1>
+          <p className="m-0 text-[15px] font-semibold text-[#5b5047]">
+            {activePane.intro}
+          </p>
+        </div>
+        <CustomerPane tab={activePane.tab} user={user} />
       </main>
     </div>
   );

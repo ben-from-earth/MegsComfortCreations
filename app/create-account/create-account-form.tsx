@@ -154,8 +154,8 @@ export default function CreateAccountForm() {
               <span className="flex flex-col gap-0.5">
                 <strong className="font-black">Get order updates</strong>
                 <span className="text-[13px] leading-[1.45] font-semibold text-[#6b645d]">
-                  An email when your order is confirmed, ships and is delivered.
-                  You can change this anytime.
+                  Also email when an order ships, and for later tracking
+                  updates. A receipt goes out with every order either way.
                 </span>
               </span>
             </AuthCheckbox>
@@ -168,7 +168,8 @@ export default function CreateAccountForm() {
                 Create account
               </button>
               <p className="m-0 text-center text-[13px] font-semibold text-[#6b645d]">
-                We won&apos;t email you unless you tick the box above.
+                A receipt goes out with every order. The box adds shipping and
+                tracking emails.
               </p>
             </div>
             <p className="m-0 text-sm font-semibold text-[#5b5047]">

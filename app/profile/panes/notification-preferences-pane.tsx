@@ -27,7 +27,7 @@ function PreferenceRow({
   const switchId = useId();
 
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-[#ece3d3] py-4 last:border-b-0">
+    <div className="flex items-center justify-between gap-6">
       <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={switchId} className="text-base font-extrabold">
           {label}
@@ -63,7 +63,6 @@ export default function NotificationPreferencesPane({
   const [isOrderUpdatesOn, setIsOrderUpdatesOn] = useState(orderUpdates);
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState<PaneStatus | null>(null);
-  const [isShippingOn, setIsShippingOn] = useState(false);
   const [isRestocksOn, setIsRestocksOn] = useState(false);
   const [isBlogOn, setIsBlogOn] = useState(false);
 
@@ -84,22 +83,19 @@ export default function NotificationPreferencesPane({
 
   return (
     <div className={PANE_CARD_CLASS}>
-      <div className="flex flex-col">
+      <p className="m-0 text-[15px] leading-normal font-semibold text-[#3a2f28]">
+        A receipt goes out with every order.
+      </p>
+      <div className="flex flex-col gap-5">
         <PreferenceRow
           label="Order updates"
-          help="When your order is confirmed and when Meg starts on a custom piece."
+          help="Also email when an order ships, and for later tracking updates."
           isOn={isOrderUpdatesOn}
           disabled={isSaving}
           onToggle={toggleOrderUpdates}
         />
         <PreferenceRow
-          label="Shipping updates"
-          help="Tracking links and delivery notices."
-          isOn={isShippingOn}
-          onToggle={() => setIsShippingOn((isOn) => !isOn)}
-        />
-        <PreferenceRow
-          label="New pieces & restocks"
+          label="New listings and restocks"
           help="A heads-up when new listings go live. At most once a month."
           isOn={isRestocksOn}
           onToggle={() => setIsRestocksOn((isOn) => !isOn)}
@@ -112,10 +108,6 @@ export default function NotificationPreferencesPane({
         />
       </div>
       <PaneStatusMessage status={status} />
-      <p className="m-0 text-[13px] leading-normal font-semibold text-[#6b645d]">
-        Order and shipping emails about a purchase always go out, so you never
-        miss a delivery.
-      </p>
     </div>
   );
 }

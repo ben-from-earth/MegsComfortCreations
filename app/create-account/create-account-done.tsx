@@ -46,8 +46,8 @@ export default function CreateAccountDone({
           <li>Save an address now or at your first checkout.</li>
           <li>
             {orderUpdates
-              ? 'Order update emails are on. Turn them off anytime in Notification preferences.'
-              : 'No emails. Turn on order updates anytime in Notification preferences.'}
+              ? 'Order updates are on, so you also get shipping and tracking emails. A receipt goes out with every order either way.'
+              : 'A receipt goes out with every order. Turn on order updates anytime for shipping and tracking emails.'}
           </li>
         </ul>
         <div className="flex flex-wrap gap-3">
