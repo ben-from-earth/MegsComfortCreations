@@ -7,6 +7,7 @@ import ComingSoonPane from '@/profile/shop-dashboard/coming-soon-pane';
 import DashboardPane from '@/profile/shop-dashboard/dashboard-pane';
 import DateRangeControl from '@/profile/shop-dashboard/date-range-control';
 import FinancesPane from '@/profile/shop-dashboard/finances-pane';
+import GenresPane from '@/profile/shop-dashboard/genres-pane';
 import MessagesPane from '@/profile/shop-dashboard/messages-pane';
 import OrdersPane from '@/profile/shop-dashboard/orders-pane';
 import {
@@ -46,7 +47,8 @@ const PANE_COPY = {
   },
   genres: {
     title: 'Edit genres',
-    subtitle: 'Genres used in the Collector and Library.',
+    subtitle:
+      'The genres you can tag books with in the Collector and Library.',
   },
   details: {
     title: 'Profile details',
@@ -105,9 +107,7 @@ function DashboardPaneBody({
         <ComingSoonPane description="Manage the print templates the Collector uses to build PNGs: sizes, bleed and layout per media type." />
       );
     case 'genres':
-      return (
-        <ComingSoonPane description="Add, rename, merge or hide genres used in the Collector and Library." />
-      );
+      return <GenresPane />;
   }
 }
 

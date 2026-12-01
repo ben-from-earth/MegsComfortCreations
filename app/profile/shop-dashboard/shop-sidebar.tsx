@@ -167,7 +167,6 @@ const GROUPS: readonly SidebarGroup[] = [
         tab: 'genres',
         label: 'Edit genres',
         icon: ICONS.genres,
-        badge: 'soon',
       },
     ],
   },
