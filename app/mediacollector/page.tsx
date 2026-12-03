@@ -62,6 +62,12 @@ const actionButtonClassName =
   'flex h-12.5 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5.5 text-base font-extrabold disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#e3ddd5] disabled:text-[#5f5851]';
 const emphasizedButtonClassName = `${actionButtonClassName} border border-transparent bg-[#2a4637] text-white`;
 const quietButtonClassName = `${actionButtonClassName} border border-[#e0d9d0] bg-[#f7f4f0] text-[#6b645d]`;
+const initialVisibleMediaInputs = {
+  book: true,
+  movie: false,
+  videoGame: false,
+  album: false,
+} satisfies MediaVisibilityMap;
 
 type CollectorLoadingState =
   | {
@@ -210,7 +216,7 @@ function MediaCollectorContent({
   onSubmit: ReturnType<typeof useCollectorForm>['onSubmit'];
   saveDatabaseEdits: ReturnType<typeof useCollectorForm>['saveDatabaseEdits'];
 }) {
-  const { control, getValues, handleSubmit, setValue } =
+  const { control, getValues, handleSubmit, reset, setValue } =
     useFormContext<CollectorFormData>();
   const { errors, isSubmitted } = useFormState({ control });
   const { fields, remove, replace } = useFieldArray({
@@ -276,13 +282,9 @@ function MediaCollectorContent({
   const visibleResultCount =
     resultsFilterOptions.find(({ filter }) => filter === resultsFilter)
       ?.count ?? 0;
+  const [titleInputsKey, setTitleInputsKey] = useState(0);
   const [visibleMediaInputs, setVisibleMediaInputs] =
-    useState<MediaVisibilityMap>({
-      book: true,
-      movie: false,
-      videoGame: false,
-      album: false,
-    });
+    useState<MediaVisibilityMap>(initialVisibleMediaInputs);
 
   const { mutateAsync: createPNG } = trpc.png.create.useMutation();
   const utils = trpc.useUtils();
@@ -569,7 +571,7 @@ function MediaCollectorContent({
   const downloadPng = async (
     formValues: CollectorFormData,
     savedCollectedData: MediaItemForm[],
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     const images = buildPNGExportImages(
       savedCollectedData,
       formValues.pngExportBlockIds,
@@ -588,7 +590,7 @@ function MediaCollectorContent({
       setInformationalDialogText(
         `These covers are not saved in the library yet, so the order could not be stored: ${missingCoverTitles.join(', ')}.`,
       );
-      return;
+      return false;
     }
 
     const { mime, filename, dataBase64 } = await createPNG({
@@ -610,6 +612,19 @@ function MediaCollectorContent({
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    return true;
+  };
+
+  const clearCollectorInputs = () => {
+    reset();
+    setTitleInputsKey((key) => key + 1);
+    setVisibleMediaInputs(initialVisibleMediaInputs);
+    setLoadedOrderId(null);
+    setLastSearchedTitles(null);
+    setResultsFilter('all');
+    setDatabaseOriginals(new Map());
+    setUnlockedBlockIds(new Set());
+    setBlockIdsWithErrors([]);
   };
 
   const handleExportSubmit = async (
@@ -632,7 +647,10 @@ function MediaCollectorContent({
         customerName: formValues.customerName,
         orderNumber: formValues.orderNumber,
       });
-      await downloadPng(formValues, savedCollectedData);
+      const downloaded = await downloadPng(formValues, savedCollectedData);
+      if (downloaded) {
+        clearCollectorInputs();
+      }
     } catch (error) {
       setInformationalDialogText(
         error instanceof Error
@@ -683,7 +701,10 @@ function MediaCollectorContent({
                   visibility={visibleMediaInputs}
                   onToggle={handleToggleMediaInput}
                 />
-                <MediaInputs visibility={visibleMediaInputs} />
+                <MediaInputs
+                  key={titleInputsKey}
+                  visibility={visibleMediaInputs}
+                />
                 <SearchTitlesButton
                   hasResults={fields.length > 0}
                   lastSearchedTitles={lastSearchedTitles}
